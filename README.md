@@ -8,11 +8,9 @@ coursework.
 [CLAUDE.md](CLAUDE.md). It is written for AI coding assistants, which read it
 automatically, but it is ordinary documentation and worth reading yourself.
 
-## Quick start
+## Credits
 
-1. Extract the whole ZIP. Do not open the solution from inside the ZIP.
-2. Open `engine.sln` in Visual Studio 2026.
-3. Press F5.
+Skybox:  https://munchkin-jonesy.itch.io/stylized-sky-sampler
 
 ## Licence and attribution
 
