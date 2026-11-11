@@ -6,6 +6,7 @@ coursework.
 ## Credits
 
 Skybox:  https://munchkin-jonesy.itch.io/stylized-sky-sampler
+Terrain: https://opengameart.org/content/asphalt-road-texture-free
 
 ## Licence and attribution
 
