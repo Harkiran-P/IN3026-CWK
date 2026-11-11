@@ -1,5 +1,6 @@
 #include "example_layer.h"
 #include "platform/opengl/gl_shader.h"
+#include "engine/renderer/mesh.h"
 
 #include <glm/gtc/matrix_transform.hpp> // glm::translate, glm::rotate, glm::scale, glm::perspective
 #include <glm/gtc/type_ptr.hpp>
@@ -79,10 +80,15 @@ example_layer::example_layer()
 	m_warrior = engine::game_object::create(warrior_props);
 
 	// Load the terrain texture and create a terrain mesh. Create a terrain object. Set its properties
-	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/terrain.bmp", false) };
+	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/asphalt.jpg", false) };
 	engine::ref<engine::terrain> terrain_shape = engine::terrain::create(100.f, 0.5f, 100.f);
+	auto terrain_vertices = terrain_shape->mesh()->vertices();
+	const auto terrain_indices = terrain_shape->mesh()->indices();
+	for (uint32_t i = 16; i <= 19; ++i)
+		terrain_vertices[i].tex_coords *= 10.f;
+	auto terrain_mesh = engine::mesh::create(terrain_vertices, terrain_indices);
 	engine::game_object_properties terrain_props;
-	terrain_props.meshes = { terrain_shape->mesh() };
+	terrain_props.meshes = { terrain_mesh };
 	terrain_props.textures = terrain_textures;
 	terrain_props.is_static = true;
 	terrain_props.type = 0;
@@ -174,7 +180,10 @@ void example_layer::on_render()
 	{
 		texture->bind();
 	}
+	auto gl_mesh_shader = std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader);
+	gl_mesh_shader->set_uniform("lighting_on", false);
 	engine::renderer::submit(mesh_shader, m_skybox, skybox_tranform);
+	gl_mesh_shader->set_uniform("lighting_on", true);
 
 	engine::renderer::submit(mesh_shader, m_terrain);
 
