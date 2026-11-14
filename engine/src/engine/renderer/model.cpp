@@ -14,6 +14,7 @@ engine::model::model(const std::string& path) : m_path (path)
     Assimp::Importer importer;
     const aiScene* scene = importer.ReadFile(m_path,
         aiProcess_Triangulate
+        | aiProcess_PreTransformVertices
         | aiProcess_FlipUVs
         // Without this, a model that ships no normals renders unlit. Assimp
         // only generates them if asked, and plenty of exported models omit
