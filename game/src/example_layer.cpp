@@ -52,7 +52,7 @@ example_layer::example_layer()
 		glm::vec3(1.0f, 0.1f, 0.07f), glm::vec3(0.5f, 0.5f, 0.5f), 1.0f);
 
 
-	// Skybox texture from http://www.vwall.it/wp-content/plugins/canvasio3dpro/inc/resource/cubeMaps/
+	// Skybox credited in README.txt
 	m_skybox = engine::skybox::create(50.f,
 		{ engine::texture_2d::create("assets/textures/skybox/Sunset/front.png", true),
 		  engine::texture_2d::create("assets/textures/skybox/Sunset/right.png", true),
@@ -85,14 +85,14 @@ example_layer::example_layer()
 	auto terrain_vertices = terrain_shape->mesh()->vertices();
 	const auto terrain_indices = terrain_shape->mesh()->indices();
 	for (uint32_t i = 16; i <= 19; ++i)
-		terrain_vertices[i].tex_coords *= 10.f;
+		terrain_vertices[i].tex_coords *= 50.f;
 	auto terrain_mesh = engine::mesh::create(terrain_vertices, terrain_indices);
 	engine::game_object_properties terrain_props;
 	terrain_props.meshes = { terrain_mesh };
 	terrain_props.textures = terrain_textures;
 	terrain_props.is_static = true;
 	terrain_props.type = 0;
-	terrain_props.bounding_shape = glm::vec3(100.f, 0.5f, 100.f);
+	terrain_props.bounding_shape = glm::vec3(100.f, 0.5f, 10.f);
 	terrain_props.restitution = 0.92f;
 	m_terrain = engine::game_object::create(terrain_props);
 
@@ -174,15 +174,15 @@ void example_layer::on_render()
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gEyeWorldPos", m_3d_camera.position());
 
 	// Position the skybox centred on the player and render it
-	glm::mat4 skybox_tranform(1.0f);
-	skybox_tranform = glm::translate(skybox_tranform, m_3d_camera.position());
+	glm::mat4 skybox_transform(1.0f);
+	skybox_transform = glm::translate(skybox_transform, m_3d_camera.position());
 	for (const auto& texture : m_skybox->textures())
 	{
 		texture->bind();
 	}
 	auto gl_mesh_shader = std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader);
 	gl_mesh_shader->set_uniform("lighting_on", false);
-	engine::renderer::submit(mesh_shader, m_skybox, skybox_tranform);
+	engine::renderer::submit(mesh_shader, m_skybox, skybox_transform);
 	gl_mesh_shader->set_uniform("lighting_on", true);
 
 	engine::renderer::submit(mesh_shader, m_terrain);
