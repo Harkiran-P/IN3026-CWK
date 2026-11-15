@@ -137,11 +137,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="road_shape.h" />
+    <ClInclude Include="src\road_shape.h" />
     <ClInclude Include="src\example_layer.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="road_shape.cpp" />
+    <ClCompile Include="src\road_shape.cpp" />
     <ClCompile Include="src\example_layer.cpp" />
     <ClCompile Include="src\game.cpp" />
   </ItemGroup>
