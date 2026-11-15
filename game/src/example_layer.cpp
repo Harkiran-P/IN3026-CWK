@@ -7,6 +7,18 @@
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
 
+namespace
+{
+	// Car handling values
+	constexpr float k_max_speed = 12.f;  // top speed
+	constexpr float k_max_reverse = 5.f;   // top reverse speed
+	constexpr float k_acceleration = 8.f;   //  while holding up (or down when reversing)
+	constexpr float k_brake = 14.f;  // while holding down but still moving forward
+	constexpr float k_friction = 4.f;   // slow-down
+	constexpr float k_turn_rate = 1.8f;  // radians per second at top speed
+	constexpr float k_world_limit = 45.f;  // keep the car on the terrain
+}
+
 example_layer::example_layer() 
     :m_2d_camera(-1.6f, 1.6f, -0.9f, 0.9f), 
     m_3d_camera((float)engine::application::window().width(), (float)engine::application::window().height())
@@ -73,6 +85,8 @@ example_layer::example_layer()
 	m_tofu_car = engine::game_object::create(tofu_car_props);
 	m_tofu_car->set_offset(tofu_car_model->offset());
 
+	m_car_position = m_tofu_car->position();
+
 	// place camera behind the car
 	glm::vec3 car_position = m_tofu_car->position();
 	m_3d_camera.set_view_matrix(car_position + glm::vec3(6.f,1.5f,0.f), car_position + glm::vec3(-1.f,0.f,0.f));
@@ -108,10 +122,59 @@ void example_layer::on_update(const engine::timestep& time_step)
 {
 	// m_3d_camera.on_update(time_step);
 
+	update_car_pos(time_step);
+
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
 	m_audio_manager->update_with_camera(m_3d_camera);
-} 
+}
+
+void example_layer::update_car_pos(const engine::timestep& time_step)
+{
+	const float dt = time_step.seconds();
+	const bool up = engine::input::key_pressed(engine::key_codes::KEY_UP);
+	const bool down = engine::input::key_pressed(engine::key_codes::KEY_DOWN);
+	const bool left = engine::input::key_pressed(engine::key_codes::KEY_LEFT);
+	const bool right = engine::input::key_pressed(engine::key_codes::KEY_RIGHT);
+
+	// Throttle, brake/reverse, or roll to a stop with friction
+	if (up)
+		m_car_speed += k_acceleration * dt;
+	else if (down)
+		m_car_speed -= (m_car_speed > 0.f ? k_brake : k_acceleration) * dt;
+	else
+	{
+		const float drag = k_friction * dt;
+		if (m_car_speed > drag)
+			m_car_speed -= drag;
+		else if (m_car_speed < -drag)
+			m_car_speed += drag;
+		else
+			m_car_speed = 0.f;
+	}
+	m_car_speed = glm::clamp(m_car_speed, -k_max_reverse, k_max_speed);
+
+	// Steering scales with speed so the car cannot spin on the spot, and flips when reversing
+	float steer = 0.f;
+	if (left)  steer += 1.f;
+	if (right) steer -= 1.f;
+	m_car_heading += steer * k_turn_rate * (m_car_speed / k_max_speed) * dt;
+
+	// Move along the heading (heading 0 faces -x, as seen from the starting camera)
+	const glm::vec3 forward(-std::cos(m_car_heading), 0.f, std::sin(m_car_heading));
+	m_car_position += forward * m_car_speed * dt;
+	m_car_position.x = glm::clamp(m_car_position.x, -k_world_limit, k_world_limit);
+	m_car_position.z = glm::clamp(m_car_position.z, -k_world_limit, k_world_limit);
+
+	// The engine rotates the model about its origin, not its centre. Compensate so the car
+	// pivots around its centre instead of swinging around the model origin.
+	const glm::vec3 o = m_tofu_car->offset() * m_tofu_car->scale();
+	const float c = std::cos(m_car_heading), s = std::sin(m_car_heading);
+	const glm::vec3 rotated_offset(c * o.x + s * o.z, o.y, -s * o.x + c * o.z);
+
+	m_tofu_car->set_rotation_amount(m_car_heading);
+	m_tofu_car->set_position(m_car_position - rotated_offset + o);
+}
 
 void example_layer::on_render() 
 {
