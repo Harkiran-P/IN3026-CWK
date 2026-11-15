@@ -6,7 +6,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
-#include "../road_shape.h"
+#include "road_shape.h"
 #include <random>
 #include <cmath>
 
