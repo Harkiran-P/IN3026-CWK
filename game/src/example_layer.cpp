@@ -156,11 +156,11 @@ example_layer::example_layer()
 	const float road_half_width = 5.f;
 	engine::ref<engine::model> stop_model = engine::model::create("assets/models/Prop_StopSign/Prop_StopSign/fbx/Prop_StopSign.fbx");
 	const float k_sign_height = 2.2f;      // world height of a sign
-	const float k_sign_yaw_offset = 0.f;   // add glm::radians(90.f) or 180.f if the signs face the wrong way
+	const float k_sign_yaw_offset = 0.f;   
 	const float stop_scale = k_sign_height / glm::max(stop_model->size().x,
 		glm::max(stop_model->size().y, stop_model->size().z));
 
-	std::mt19937 rng(7);  // fixed seed gives the same layout every run; change the number for a new one
+	std::mt19937 rng(7);  
 	std::uniform_real_distribution<float> scale_range(0.8f, 1.3f);
 	std::uniform_int_distribution<int> side_pick(0, 3);
 	std::uniform_int_distribution<int> inside_pick(0, 1);
