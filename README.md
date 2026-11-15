@@ -9,6 +9,8 @@ Skybox:  https://munchkin-jonesy.itch.io/stylized-sky-sampler
 
 Terrain: https://opengameart.org/content/asphalt-road-texture-free
 
+Stop Signs: https://herdetzy.itch.io/stylized-post-apocalyptic-stop-sign-game-ready-3d-prop
+
 ## Licence and attribution
 
 The engine is MIT licensed, copyright (c) 2019 Pietro Lazzarotto — see
