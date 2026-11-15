@@ -26,6 +26,8 @@ private:
 
 	engine::orthographic_camera       m_2d_camera;
 	engine::perspective_camera        m_3d_camera;
+	glm::vec3 m_3d_camera_position{ 0.f };
+	void update_3d_camera(const engine::timestep& time_step);
 
 	void update_car_pos(const engine::timestep& time_step);
 

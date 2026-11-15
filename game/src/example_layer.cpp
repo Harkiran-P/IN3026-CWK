@@ -17,6 +17,12 @@ namespace
 	constexpr float k_friction = 4.f;   // slow-down
 	constexpr float k_turn_rate = 1.8f;  // radians per second at top speed
 	constexpr float k_world_limit = 45.f;  // keep the car on the terrain
+
+	//camera values
+	constexpr float k_camera_distance = 6.f;  // distance behind the car
+	constexpr float k_camera_height = 1.5f;   // height of the camera above the car
+	constexpr float k_cam_look = 1.f;  // how far ahead of the car the camera looks
+	constexpr float k_camera_smooth = 5.f;  // smoothing factor for camera movement
 }
 
 example_layer::example_layer() 
@@ -90,6 +96,7 @@ example_layer::example_layer()
 	// place camera behind the car
 	glm::vec3 car_position = m_tofu_car->position();
 	m_3d_camera.set_view_matrix(car_position + glm::vec3(6.f,1.5f,0.f), car_position + glm::vec3(-1.f,0.f,0.f));
+	m_3d_camera_position = car_position + glm::vec3(6.f, 1.5f, 0.f);
 
 	// Load the terrain texture and create a terrain mesh. Create a terrain object. Set its properties
 	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/asphalt.jpg", false) };
@@ -123,6 +130,7 @@ void example_layer::on_update(const engine::timestep& time_step)
 	// m_3d_camera.on_update(time_step);
 
 	update_car_pos(time_step);
+	update_3d_camera(time_step);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
@@ -137,7 +145,7 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 	const bool left = engine::input::key_pressed(engine::key_codes::KEY_LEFT);
 	const bool right = engine::input::key_pressed(engine::key_codes::KEY_RIGHT);
 
-	// Throttle, brake/reverse, or roll to a stop with friction
+	// Throttle, brake/reverse or roll to a stop with friction
 	if (up)
 		m_car_speed += k_acceleration * dt;
 	else if (down)
@@ -154,7 +162,7 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 	}
 	m_car_speed = glm::clamp(m_car_speed, -k_max_reverse, k_max_speed);
 
-	// Steering scales with speed so the car cannot spin on the spot, and flips when reversing
+	// Steering scales with speed so the car cannot spin on the spot and flips when reversing
 	float steer = 0.f;
 	if (left)  steer += 1.f;
 	if (right) steer -= 1.f;
@@ -174,6 +182,15 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 
 	m_tofu_car->set_rotation_amount(m_car_heading);
 	m_tofu_car->set_position(m_car_position - rotated_offset + o);
+}
+
+void example_layer::update_3d_camera(const engine::timestep& time_step)
+{
+	const glm::vec3 forward(-std::cos(m_car_heading), 0.f, std::sin(m_car_heading));
+	const glm::vec3 target_pos = m_car_position - forward * k_camera_distance + glm::vec3(0.f, k_camera_height, 0.f);
+	const float blend = 1.f - std::exp(-k_friction * time_step.seconds());
+	m_3d_camera_position += (target_pos - m_3d_camera_position) * blend;
+	m_3d_camera.set_view_matrix(m_3d_camera_position, m_car_position + forward * k_cam_look);
 }
 
 void example_layer::on_render() 
