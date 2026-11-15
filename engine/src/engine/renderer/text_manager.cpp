@@ -124,6 +124,14 @@ void engine::text_manager::render_text(const engine::ref<engine::shader> s, std:
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+float engine::text_manager::text_width(std::string text, float scale)
+{
+	float width = 0.f;
+	for (char c : text)
+		width += (characters[c].advance >> 6) * scale;
+		return width;
+}
+
 engine::ref<engine::text_manager> engine::text_manager::create()
 {
 	return std::make_shared<engine::text_manager>();

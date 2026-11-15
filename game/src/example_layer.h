@@ -37,4 +37,12 @@ private:
 
 	std::vector<engine::ref<engine::game_object>> m_roadtiles{};
 	std::vector<engine::ref<engine::game_object>> m_signs{};
+
+	enum class game_state
+	{
+		intro,
+		playing
+	};
+	game_state m_state{ game_state::intro };
+	void render_intro_screen();
 };

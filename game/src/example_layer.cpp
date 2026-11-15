@@ -214,6 +214,8 @@ example_layer::~example_layer() {}
 void example_layer::on_update(const engine::timestep& time_step) 
 {
 	// m_3d_camera.on_update(time_step);
+	if (m_state == game_state::intro)
+		return;
 
 	update_car_pos(time_step);
 	update_3d_camera(time_step);
@@ -319,9 +321,33 @@ void example_layer::on_render()
 	engine::renderer::end_scene();
 
 	// Render text
-	const auto text_shader = engine::renderer::shaders_library()->get("text_2D");
-	m_text_manager->render_text(text_shader, "Orange Text", 10.f, (float)engine::application::window().height()-25.f, 0.5f, glm::vec4(1.f, 0.5f, 0.f, 1.f));
+	if (m_state == game_state::intro)
+		render_intro_screen();
 } 
+
+void example_layer::render_intro_screen()
+{
+	const auto text_shader = engine::renderer::shaders_library()->get("text_2D");
+	const float w = (float)engine::application::window().width();
+	const float h = (float)engine::application::window().height();
+
+	// Draw a line centred across the window, with a dark shadow behind it so it reads over the sky
+	auto centred = [&](const std::string& text, float y, float scale, glm::vec4 colour)
+		{
+			const float x = (w - m_text_manager->text_width(text, scale)) / 2.f;
+			m_text_manager->render_text(text_shader, text, x, y, scale, colour);
+			m_text_manager->render_text(text_shader, text, x+3.f, y-3.f, scale, glm::vec4(0.f, 0.f, 0.f, 1.f));
+		};
+
+	// The title is sized to fill about 60% of the window width
+	const std::string title = "ESCAPE THE KAIJU";
+	const float title_scale = 0.6f * w / m_text_manager->text_width(title, 1.f);
+	const float line_scale = title_scale * 0.35f;
+
+	centred(title, h * 0.58f, title_scale, glm::vec4(1.f, 0.5f, 0.f, 1.f));
+	centred("Arrow keys to move the car", h * 0.22f, line_scale, glm::vec4(1.f, 1.f, 1.f, 1.f));
+	centred("Press ENTER to start", h * 0.13f, line_scale, glm::vec4(1.f, 1.f, 1.f, 1.f));
+}
 
 void example_layer::on_event(engine::event& event) 
 { 
@@ -332,6 +358,10 @@ void example_layer::on_event(engine::event& event)
         { 
             engine::render_command::toggle_wireframe();
         }
+		if (e.key_code() == engine::key_codes::KEY_ENTER && m_state == game_state::intro)
+		{
+			m_state = game_state::playing;
+		}
     } 
 }
 

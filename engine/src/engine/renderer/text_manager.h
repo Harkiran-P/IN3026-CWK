@@ -21,6 +21,7 @@ namespace engine
 			~text_manager();
 			
 			void render_text(engine::ref<engine::shader>, std::string text, float x, float y, float scale, glm::vec4 color);
+			float text_width(std::string text, float scale);
 			static ref<text_manager> create();
 
 		private:
