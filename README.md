@@ -9,6 +9,8 @@ Skybox:  https://munchkin-jonesy.itch.io/stylized-sky-sampler
 
 Terrain: https://opengameart.org/content/asphalt-road-texture-free
 
+Car: https://kokori-studio.itch.io/anime-style-tofu-car
+
 Stop Signs: https://herdetzy.itch.io/stylized-post-apocalyptic-stop-sign-game-ready-3d-prop
 
 ## Licence and attribution
