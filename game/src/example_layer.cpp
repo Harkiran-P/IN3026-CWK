@@ -73,6 +73,10 @@ example_layer::example_layer()
 	m_tofu_car = engine::game_object::create(tofu_car_props);
 	m_tofu_car->set_offset(tofu_car_model->offset());
 
+	// place camera behind the car
+	glm::vec3 car_position = m_tofu_car->position();
+	m_3d_camera.set_view_matrix(car_position + glm::vec3(6.f,1.5f,0.f), car_position + glm::vec3(-1.f,0.f,0.f));
+
 	// Load the terrain texture and create a terrain mesh. Create a terrain object. Set its properties
 	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/asphalt.jpg", false) };
 	engine::ref<engine::terrain> terrain_shape = engine::terrain::create(100.f, 0.5f, 100.f);
@@ -102,7 +106,7 @@ example_layer::~example_layer() {}
 
 void example_layer::on_update(const engine::timestep& time_step) 
 {
-    m_3d_camera.on_update(time_step);
+	// m_3d_camera.on_update(time_step);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
