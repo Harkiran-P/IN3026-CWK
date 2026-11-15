@@ -152,6 +152,59 @@ example_layer::example_layer()
 		m_roadtiles.push_back(engine::game_object::create(props));
 	}
 
+	// Stop signs (loaded mesh) at random points beside the road, facing it
+	const float road_half_width = 5.f;
+	engine::ref<engine::model> stop_model = engine::model::create("assets/models/Prop_StopSign/Prop_StopSign/fbx/Prop_StopSign.fbx");
+	const float k_sign_height = 2.2f;      // world height of a sign
+	const float k_sign_yaw_offset = 0.f;   // add glm::radians(90.f) or 180.f if the signs face the wrong way
+	const float stop_scale = k_sign_height / glm::max(stop_model->size().x,
+		glm::max(stop_model->size().y, stop_model->size().z));
+
+	std::mt19937 rng(7);  // fixed seed gives the same layout every run; change the number for a new one
+	std::uniform_real_distribution<float> scale_range(0.8f, 1.3f);
+	std::uniform_int_distribution<int> side_pick(0, 3);
+	std::uniform_int_distribution<int> inside_pick(0, 1);
+
+	// Outward direction (x, z) of each side of the loop: north, south, east, west
+	const glm::vec2 outward[4] = { { 0.f, -1.f },{ 0.f, 1.f },{ 1.f, 0.f },{ -1.f, 0.f } };
+	const float margin = 2.5f;  // gap between the road edge and the sign
+
+	for (int i = 0; i < 10; ++i)
+	{
+		const glm::vec2 n = outward[side_pick(rng)];
+		const bool outside = (inside_pick(rng) == 0);
+		const float dist = outside ? road_centre + road_half_width + margin
+			: road_centre - road_half_width - margin;
+
+		// Random point along that side, kept within the length of the side
+		std::uniform_real_distribution<float> along(-dist, dist);
+		const glm::vec2 tangent(-n.y, n.x);
+		const glm::vec2 xz = n * dist + tangent * along(rng);
+		const glm::vec2 face = outside ? -n : n;   // face the road
+
+		const float s = stop_scale * scale_range(rng);
+		const float yaw = std::atan2(face.x, face.y) + k_sign_yaw_offset;
+
+		// to make the sign turn on the spot (same fix as the car)
+		const glm::vec3 o = stop_model->offset() * s;
+		const float c = std::cos(yaw), sn = std::sin(yaw);
+		const glm::vec3 rotated_offset(c * o.x + sn * o.z, o.y, -sn * o.x + c * o.z);
+		const glm::vec3 centre(xz.x, 0.5f + stop_model->size().y * s / 2.f, xz.y);
+
+		engine::game_object_properties props;
+		props.meshes = stop_model->meshes();
+		props.textures = stop_model->textures();
+		props.mesh_materials = stop_model->mesh_materials();
+		props.position = centre - rotated_offset + o;
+		props.scale = glm::vec3(s);
+		props.rotation_axis = glm::vec3(0.f, 1.f, 0.f);
+		props.rotation_amount = yaw;
+		props.is_static = true;
+		auto stop_sign = engine::game_object::create(props);
+		stop_sign->set_offset(stop_model->offset());
+		m_signs.push_back(stop_sign);
+	}
+
 	m_text_manager = engine::text_manager::create();
 }
 
@@ -254,6 +307,11 @@ void example_layer::on_render()
 	for (const auto& t: m_roadtiles)
 	{
 		engine::renderer::submit(mesh_shader, t);
+	}
+
+	for (const auto& s : m_signs)
+	{
+		engine::renderer::submit(mesh_shader, s);
 	}
 
 	engine::renderer::submit(mesh_shader, m_tofu_car);
