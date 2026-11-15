@@ -34,4 +34,7 @@ private:
 	glm::vec3 m_car_position{ 0.f };
 	float m_car_speed{ 0.f };
 	float m_car_heading{ 0.f };
+
+	std::vector<engine::ref<engine::game_object>> m_roadtiles{};
+	std::vector<engine::ref<engine::game_object>> m_signs{};
 };

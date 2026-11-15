@@ -6,6 +6,9 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
+#include "../road_shape.h"
+#include <random>
+#include <cmath>
 
 namespace
 {
@@ -120,8 +123,38 @@ example_layer::example_layer()
 	//m_game_objects.push_back(m_pickup);
 	m_physics_manager = engine::bullet_manager::create(m_game_objects);
 
+	const float road_centre = 30.f;   // distance from the middle of the level to the middle of the road
+	engine::ref<road_shape> road = road_shape::create();
+	engine::ref<engine::texture_2d> road_texture = engine::texture_2d::create("assets/textures/road.png", true);  
+
+	struct tile_placement { glm::vec3 position; float yaw; };
+	std::vector<tile_placement> tiles;
+	for (int i = -3; i <= 3; ++i)   // north and south rows run the full width, including the corners
+	{
+		tiles.push_back({ { i * 10.f, 0.55f, -road_centre }, 0.f });
+		tiles.push_back({ { i * 10.f, 0.55f,  road_centre }, 0.f });
+	}
+	for (int i = -2; i <= 2; ++i)   // east and west columns fit between them, turned 90 degrees
+	{
+		tiles.push_back({ { road_centre, 0.55f, i * 10.f }, glm::radians(90.f) });
+		tiles.push_back({ { -road_centre, 0.55f, i * 10.f }, glm::radians(90.f) });
+	}
+	for (const auto& t : tiles)
+	{
+		engine::game_object_properties props;
+		props.meshes = { road->mesh() };
+		props.textures = { road_texture };
+		props.position = t.position;
+		props.scale = glm::vec3(2.f);
+		props.rotation_axis = glm::vec3(0.f, 1.f, 0.f);
+		props.rotation_amount = t.yaw;
+		props.is_static = true;
+		m_roadtiles.push_back(engine::game_object::create(props));
+	}
+
 	m_text_manager = engine::text_manager::create();
 }
+
 
 example_layer::~example_layer() {}
 
@@ -168,14 +201,13 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 	if (right) steer -= 1.f;
 	m_car_heading += steer * k_turn_rate * (m_car_speed / k_max_speed) * dt;
 
-	// Move along the heading (heading 0 faces -x, as seen from the starting camera)
+	// Move along the heading 
 	const glm::vec3 forward(-std::cos(m_car_heading), 0.f, std::sin(m_car_heading));
 	m_car_position += forward * m_car_speed * dt;
 	m_car_position.x = glm::clamp(m_car_position.x, -k_world_limit, k_world_limit);
 	m_car_position.z = glm::clamp(m_car_position.z, -k_world_limit, k_world_limit);
 
-	// The engine rotates the model about its origin, not its centre. Compensate so the car
-	// pivots around its centre instead of swinging around the model origin.
+	//pivots around its centre instead of swinging around the model origin.
 	const glm::vec3 o = m_tofu_car->offset() * m_tofu_car->scale();
 	const float c = std::cos(m_car_heading), s = std::sin(m_car_heading);
 	const glm::vec3 rotated_offset(c * o.x + s * o.z, o.y, -s * o.x + c * o.z);
@@ -218,6 +250,11 @@ void example_layer::on_render()
 	gl_mesh_shader->set_uniform("lighting_on", true);
 
 	engine::renderer::submit(mesh_shader, m_terrain);
+
+	for (const auto& t: m_roadtiles)
+	{
+		engine::renderer::submit(mesh_shader, t);
+	}
 
 	engine::renderer::submit(mesh_shader, m_tofu_car);
 
