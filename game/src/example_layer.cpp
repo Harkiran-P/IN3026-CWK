@@ -7,6 +7,8 @@
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
 #include "road_shape.h"
+#include "transform_utils.h"
+
 #include <random>
 #include <cmath>
 
@@ -187,8 +189,7 @@ example_layer::example_layer()
 
 		// to make the sign turn on the spot (same fix as the car)
 		const glm::vec3 o = stop_model->offset() * s;
-		const float c = std::cos(yaw), sn = std::sin(yaw);
-		const glm::vec3 rotated_offset(c * o.x + sn * o.z, o.y, -sn * o.x + c * o.z);
+		const glm::vec3 rotated_offset = transform_utils::rotate_offset_y(o, yaw);
 		const glm::vec3 centre(xz.x, 0.5f + stop_model->size().y * s / 2.f, xz.y);
 
 		engine::game_object_properties props;
@@ -257,15 +258,14 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 	m_car_heading += steer * k_turn_rate * (m_car_speed / k_max_speed) * dt;
 
 	// Move along the heading 
-	const glm::vec3 forward(-std::cos(m_car_heading), 0.f, std::sin(m_car_heading));
+	const glm::vec3 forward = transform_utils::heading_to_forward(m_car_heading);
 	m_car_position += forward * m_car_speed * dt;
 	m_car_position.x = glm::clamp(m_car_position.x, -k_world_limit, k_world_limit);
 	m_car_position.z = glm::clamp(m_car_position.z, -k_world_limit, k_world_limit);
 
 	//pivots around its centre instead of swinging around the model origin.
 	const glm::vec3 o = m_tofu_car->offset() * m_tofu_car->scale();
-	const float c = std::cos(m_car_heading), s = std::sin(m_car_heading);
-	const glm::vec3 rotated_offset(c * o.x + s * o.z, o.y, -s * o.x + c * o.z);
+	const glm::vec3 rotated_offset = transform_utils::rotate_offset_y(o, m_car_heading);
 
 	m_tofu_car->set_rotation_amount(m_car_heading);
 	m_tofu_car->set_position(m_car_position - rotated_offset + o);
@@ -273,7 +273,7 @@ void example_layer::update_car_pos(const engine::timestep& time_step)
 
 void example_layer::update_3d_camera(const engine::timestep& time_step)
 {
-	const glm::vec3 forward(-std::cos(m_car_heading), 0.f, std::sin(m_car_heading));
+	const glm::vec3 forward = transform_utils::heading_to_forward(m_car_heading);
 	const glm::vec3 target_pos = m_car_position - forward * k_camera_distance + glm::vec3(0.f, k_camera_height, 0.f);
 	const float blend = 1.f - std::exp(-k_friction * time_step.seconds());
 	m_3d_camera_position += (target_pos - m_3d_camera_position) * blend;
