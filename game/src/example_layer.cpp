@@ -6,9 +6,8 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
-#include "road_shape.h"
+
 #include "transform_utils.h"
-#include "car.h"
 
 #include <random>
 #include <cmath>
@@ -19,8 +18,7 @@ example_layer::example_layer()
 
 
 {
-    // Hide the mouse and lock it inside the window
-    //engine::input::anchor_mouse(true);
+    // Hide the mouse 
     engine::application::window().hide_mouse_cursor();
 
 	// Initialise audio and play background music
@@ -86,40 +84,12 @@ example_layer::example_layer()
 	m_terrain = engine::game_object::create(terrain_props);
 
 	m_game_objects.push_back(m_terrain);
-	//m_game_objects.push_back(m_tree);
-	//m_game_objects.push_back(m_pickup);
 	m_physics_manager = engine::bullet_manager::create(m_game_objects);
 
-	const float road_centre = 30.f;   // distance from the middle of the level to the middle of the road
-	engine::ref<road_shape> road = road_shape::create();
-	engine::ref<engine::texture_2d> road_texture = engine::texture_2d::create("assets/textures/road.png", true);  
-
-	struct tile_placement { glm::vec3 position; float yaw; };
-	std::vector<tile_placement> tiles;
-	for (int i = -3; i <= 3; ++i)   // north and south rows run the full width, including the corners
-	{
-		tiles.push_back({ { i * 10.f, 0.55f, -road_centre }, 0.f });
-		tiles.push_back({ { i * 10.f, 0.55f,  road_centre }, 0.f });
-	}
-	for (int i = -2; i <= 2; ++i)   // east and west columns fit between them, turned 90 degrees
-	{
-		tiles.push_back({ { road_centre, 0.55f, i * 10.f }, glm::radians(90.f) });
-		tiles.push_back({ { -road_centre, 0.55f, i * 10.f }, glm::radians(90.f) });
-	}
-	for (const auto& t : tiles)
-	{
-		engine::game_object_properties props;
-		props.meshes = { road->mesh() };
-		props.textures = { road_texture };
-		props.position = t.position;
-		props.scale = glm::vec3(2.f);
-		props.rotation_axis = glm::vec3(0.f, 1.f, 0.f);
-		props.rotation_amount = t.yaw;
-		props.is_static = true;
-		m_roadtiles.push_back(engine::game_object::create(props));
-	}
+	m_track = track::create();
 
 	// Stop signs (loaded mesh) at random points beside the road, facing it
+	const float road_centre = 30.f;
 	const float road_half_width = 5.f;
 	engine::ref<engine::model> stop_model = engine::model::create("assets/models/Prop_StopSign/Prop_StopSign/fbx/Prop_StopSign.fbx");
 	const float k_sign_height = 2.2f;      // world height of a sign
@@ -179,7 +149,6 @@ example_layer::~example_layer() {}
 
 void example_layer::on_update(const engine::timestep& time_step) 
 {
-	// m_3d_camera.on_update(time_step);
 	if (m_state == game_state::intro)
 		return;
 
@@ -217,10 +186,7 @@ void example_layer::on_render()
 
 	engine::renderer::submit(mesh_shader, m_terrain);
 
-	for (const auto& t: m_roadtiles)
-	{
-		engine::renderer::submit(mesh_shader, t);
-	}
+	m_track->render(mesh_shader);
 
 	for (const auto& s : m_signs)
 	{

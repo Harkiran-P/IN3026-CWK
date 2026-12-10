@@ -2,6 +2,7 @@
 #include <engine.h>
 #include "car.h"
 #include "chase_camera.h"
+#include "track.h"
 
 class example_layer : public engine::layer
 {
@@ -17,6 +18,7 @@ private:
 	engine::ref<engine::skybox>			m_skybox{};
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};
+	engine::ref<track> 				m_track{};
 
 	engine::DirectionalLight            m_directionalLight;
 
@@ -30,7 +32,7 @@ private:
 	engine::perspective_camera        m_3d_camera;
 	chase_camera                      m_chase_camera;
 
-	std::vector<engine::ref<engine::game_object>> m_roadtiles{};
+
 	std::vector<engine::ref<engine::game_object>> m_signs{};
 
 	enum class game_state
