@@ -1,5 +1,6 @@
 #pragma once
 #include <engine.h>
+#include "car.h"
 
 class example_layer : public engine::layer
 {
@@ -14,7 +15,7 @@ public:
 private:
 	engine::ref<engine::skybox>			m_skybox{};
 	engine::ref<engine::game_object>	m_terrain{};
-	engine::ref<engine::game_object>	m_tofu_car{};
+	engine::ref<car>					m_car{};
 
 	engine::DirectionalLight            m_directionalLight;
 
@@ -28,12 +29,6 @@ private:
 	engine::perspective_camera        m_3d_camera;
 	glm::vec3 m_3d_camera_position{ 0.f };
 	void update_3d_camera(const engine::timestep& time_step);
-
-	void update_car_pos(const engine::timestep& time_step);
-
-	glm::vec3 m_car_position{ 0.f };
-	float m_car_speed{ 0.f };
-	float m_car_heading{ 0.f };
 
 	std::vector<engine::ref<engine::game_object>> m_roadtiles{};
 	std::vector<engine::ref<engine::game_object>> m_signs{};
