@@ -13,15 +13,6 @@
 #include <random>
 #include <cmath>
 
-namespace
-{
-	//camera values
-	constexpr float k_camera_distance = 6.f;  // distance behind the car
-	constexpr float k_camera_height = 1.5f;   // height of the camera above the car
-	constexpr float k_cam_look = 1.f;  // how far ahead of the car the camera looks
-	constexpr float k_camera_smooth = 5.f;  // smoothing factor for camera movement
-}
-
 example_layer::example_layer() 
     :m_2d_camera(-1.6f, 1.6f, -0.9f, 0.9f), 
     m_3d_camera((float)engine::application::window().width(), (float)engine::application::window().height())
@@ -75,9 +66,7 @@ example_layer::example_layer()
 		});
 
 	m_car = car::create();
-	const glm::vec3 car_pos = m_car->position();
-	m_3d_camera.set_view_matrix(car_pos + glm::vec3(6.f, 1.5f, 0.f), car_pos + glm::vec3(0.f, 1.f, 0.f));
-	m_3d_camera_position = car_pos + glm::vec3(6.f, 1.5f, 0.f);
+	m_chase_camera.reset(m_3d_camera, *m_car);
 
 	// Load the terrain texture and create a terrain mesh. Create a terrain object. Set its properties
 	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/asphalt.jpg", false) };
@@ -195,20 +184,11 @@ void example_layer::on_update(const engine::timestep& time_step)
 		return;
 
 	m_car->on_update(time_step);
-	update_3d_camera(time_step);
+	m_chase_camera.on_update(m_3d_camera, *m_car, time_step);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
 	m_audio_manager->update_with_camera(m_3d_camera);
-}
-
-void example_layer::update_3d_camera(const engine::timestep& time_step)
-{
-	const glm::vec3 forward = m_car->forward();
-	const glm::vec3 target_pos = m_car->position() - forward * k_camera_distance + glm::vec3(0.f, k_camera_height, 0.f);
-	const float blend = 1.f - std::exp(-k_camera_smooth * time_step.seconds());
-	m_3d_camera_position += (target_pos - m_3d_camera_position) * blend;
-	m_3d_camera.set_view_matrix(m_3d_camera_position, m_car->position() + forward * k_cam_look);
 }
 
 void example_layer::on_render() 

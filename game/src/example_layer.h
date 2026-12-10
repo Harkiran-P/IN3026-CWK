@@ -1,6 +1,7 @@
 #pragma once
 #include <engine.h>
 #include "car.h"
+#include "chase_camera.h"
 
 class example_layer : public engine::layer
 {
@@ -27,8 +28,7 @@ private:
 
 	engine::orthographic_camera       m_2d_camera;
 	engine::perspective_camera        m_3d_camera;
-	glm::vec3 m_3d_camera_position{ 0.f };
-	void update_3d_camera(const engine::timestep& time_step);
+	chase_camera                      m_chase_camera;
 
 	std::vector<engine::ref<engine::game_object>> m_roadtiles{};
 	std::vector<engine::ref<engine::game_object>> m_signs{};
