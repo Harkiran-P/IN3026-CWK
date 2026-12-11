@@ -1,7 +1,7 @@
 #include "road_shape.h"
 #include "engine/renderer/mesh.h"
 
-// build a road mesh from the samples
+// build a road mesh from the samples 
 road_shape::road_shape(const std::vector<road_point>& samples, float half_width, float tile_length)
 {	
 	using vertex = engine::mesh::vertex;

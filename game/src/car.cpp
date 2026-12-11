@@ -10,7 +10,7 @@ namespace
 	constexpr float k_brake = 14.f;  // while holding down but still moving forward
 	constexpr float k_friction = 4.f;   // slow-down
 	constexpr float k_turn_rate = 1.8f;  // radians per second at top speed
-	constexpr float k_world_limit = 45.f;  // keep the car on the terrain
+	constexpr float k_world_limit = 95.f;  // keep the car on the terrain
 
 	constexpr float k_car_size = 3.f;
 	constexpr float k_ground_height = 0.5f;

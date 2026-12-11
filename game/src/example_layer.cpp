@@ -11,7 +11,7 @@
 
 example_layer::example_layer() 
     :m_2d_camera(-1.6f, 1.6f, -0.9f, 0.9f), 
-    m_3d_camera((float)engine::application::window().width(), (float)engine::application::window().height())
+    m_3d_camera((float)engine::application::window().width(), (float)engine::application::window().height(), 45.f, 0.1f, 300.f)
 
 
 {
@@ -46,7 +46,7 @@ example_layer::example_layer()
 
 
 	// Skybox credited in README.txt
-	m_skybox = engine::skybox::create(50.f,
+	m_skybox = engine::skybox::create(150.f,
 		{ engine::texture_2d::create("assets/textures/skybox/Sunset/front.png", true),
 		  engine::texture_2d::create("assets/textures/skybox/Sunset/right.png", true),
 		  engine::texture_2d::create("assets/textures/skybox/Sunset/back.png", true),
