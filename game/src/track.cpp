@@ -11,10 +11,8 @@
 
 namespace
 {
-	constexpr float k_road_centre = 30.f; 
 	constexpr float k_road_half_width = 5.f;
 	constexpr float k_road_height = 0.55f;
-	constexpr float k_tile_scale = 2.f;
 	constexpr float k_tile_length = 10.f;
 	constexpr float k_sample_spacing = 1.f;
 }
@@ -23,7 +21,7 @@ track::track()
 {
 	build_centre_line();
 	build_samples();
-	build_tiles();
+	build_road();
 }
 
 void track::build_centre_line()
@@ -99,34 +97,20 @@ void track::build_samples() {
 
 }
 
-void track::build_tiles() {
-	engine::ref<road_shape> road = road_shape::create();
-	engine::ref<engine::texture_2d> texture = engine::texture_2d::create("assets/textures/road.png", true);
+// build a road mesh from the samples
+void track::build_road() {
+	engine::ref<road_shape> road = road_shape::create(m_samples, k_road_half_width, k_tile_length);
+	engine::game_object_properties props;
+	props.meshes = { road->mesh() };
 
-	auto add_tile = [&](const glm::vec3& position, float yaw) {
-		engine::game_object_properties props;
-		props.meshes = { road->mesh() };
-		props.textures = { texture };
-		props.position = position;
-		props.scale = glm::vec3(k_tile_scale);
-		props.rotation_axis = glm::vec3(0.f, 1.f, 0.f);
-		props.rotation_amount = yaw;
-		props.is_static = true;
-		m_tiles.push_back(engine::game_object::create(props));
-	};
+	props.textures = {engine::texture_2d::create("assets/textures/road.png", true)};
+	props.position = glm::vec3(0.f, k_road_height, 0.f);
+	props.is_static = true;
+	m_road = engine::game_object::create(props);
 
-	const int half_row = (int)(k_road_centre / k_tile_length);
-
-	for (int i = -half_row; i <= half_row; ++i) {
-		add_tile(glm::vec3(i * k_tile_length, k_road_height, -k_road_centre), 0.f);
-		add_tile(glm::vec3(i * k_tile_length, k_road_height, k_road_centre), 0.f);
-	}
-	for (int i = -half_row + 1; i <= half_row - 1; ++i) {
-		add_tile(glm::vec3(k_road_centre, k_road_height, i * k_tile_length), glm::radians(90.f));
-		add_tile(glm::vec3(-k_road_centre, k_road_height, i * k_tile_length), glm::radians(90.f));
-	}
 }
 
+// sample a point on the track where 0 is the start and 1 is the end
 road_point track::sample(float s) const
 {
 	const int num_points = (int)m_points.size();
@@ -152,6 +136,7 @@ float track::half_width() const
 	return k_road_half_width;
 }
 
+// calculate the distance from a point to the centre line of the track
 float track::dist_from_centre(const glm::vec3& pos) const
 {
 	const int point_count = (int)m_points.size();
@@ -173,10 +158,7 @@ float track::dist_from_centre(const glm::vec3& pos) const
 
 void track::render(const engine::ref<engine::shader>& shader) const
 {
-	for (const auto& tile : m_tiles)
-	{
-		engine::renderer::submit(shader, tile);
-	}
+	engine::renderer::submit(shader, m_road);
 }
 
 engine::ref<track> track::create()
