@@ -4,6 +4,8 @@
 #include "chase_camera.h"
 #include "track.h"
 #include "roadside.h"
+#include "game_state.h"
+#include "hud.h"
 
 class example_layer : public engine::layer
 {
@@ -20,6 +22,7 @@ private:
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};
 	engine::ref<track> 				m_track{};
+	engine::ref<hud> m_hud{};
 
 	engine::ref<roadside> 			m_stop_signs;
 
@@ -35,11 +38,6 @@ private:
 	engine::perspective_camera        m_3d_camera;
 	chase_camera                      m_chase_camera;
 
-	enum class game_state
-	{
-		intro,
-		playing
-	};
 	game_state m_state{ game_state::intro };
-	void render_intro_screen();
+
 };

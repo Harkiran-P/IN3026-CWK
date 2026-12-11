@@ -28,7 +28,6 @@ example_layer::example_layer()
 
 	// Initialise the shaders, materials and lights
 	auto mesh_shader = engine::renderer::shaders_library()->get("mesh");
-	auto text_shader = engine::renderer::shaders_library()->get("text_2D");
 
 	m_directionalLight.Color = glm::vec3(1.0f, 1.0f, 1.0f);
 	m_directionalLight.AmbientIntensity = 0.25f;
@@ -44,10 +43,6 @@ example_layer::example_layer()
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gSpecularPower", 10.f);
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("transparency", 1.0f);
 
-	std::dynamic_pointer_cast<engine::gl_shader>(text_shader)->bind();
-	std::dynamic_pointer_cast<engine::gl_shader>(text_shader)->set_uniform("projection",
-		glm::ortho(0.f, (float)engine::application::window().width(), 0.f,
-		(float)engine::application::window().height()));
 
 
 	// Skybox credited in README.txt
@@ -91,8 +86,7 @@ example_layer::example_layer()
 	sign_settings.height = 2.2f;
 	m_stop_signs = roadside::create(*m_track, sign_settings);
 
-
-	m_text_manager = engine::text_manager::create();
+	m_hud = hud::create();
 }
 
 
@@ -147,32 +141,8 @@ void example_layer::on_render()
 
 	// Render text
 	if (m_state == game_state::intro)
-		render_intro_screen();
+		m_hud->render_intro();
 } 
-
-void example_layer::render_intro_screen()
-{
-	const auto text_shader = engine::renderer::shaders_library()->get("text_2D");
-	const float w = (float)engine::application::window().width();
-	const float h = (float)engine::application::window().height();
-
-	// Draw a line centred across the window, with a dark shadow behind it so it reads over the sky
-	auto centred = [&](const std::string& text, float y, float scale, glm::vec4 colour)
-		{
-			const float x = (w - m_text_manager->text_width(text, scale)) / 2.f;
-			m_text_manager->render_text(text_shader, text, x, y, scale, colour);
-			m_text_manager->render_text(text_shader, text, x+3.f, y-3.f, scale, glm::vec4(0.f, 0.f, 0.f, 1.f));
-		};
-
-	// The title is sized to fill about 60% of the window width
-	const std::string title = "ESCAPE THE KAIJU";
-	const float title_scale = 0.6f * w / m_text_manager->text_width(title, 1.f);
-	const float line_scale = title_scale * 0.35f;
-
-	centred(title, h * 0.58f, title_scale, glm::vec4(1.f, 0.5f, 0.f, 1.f));
-	centred("Arrow keys to move the car", h * 0.22f, line_scale, glm::vec4(1.f, 1.f, 1.f, 1.f));
-	centred("Press ENTER to start", h * 0.13f, line_scale, glm::vec4(1.f, 1.f, 1.f, 1.f));
-}
 
 void example_layer::on_event(engine::event& event) 
 { 
