@@ -1,6 +1,7 @@
 #pragma once
 #include <engine.h>
 #include <vector>
+#include <limits>
 
 struct road_point {
 	glm::vec3 position;
@@ -16,6 +17,7 @@ public:
 	void render(const engine::ref<engine::shader>& shader) const;
 	road_point sample(float s) const;
 	float half_width() const;
+	float dist_from_centre(const glm::vec3& pos) const;
 	const std::vector<engine::ref<engine::game_object>>& tiles() const { return m_tiles; }
 	static engine::ref<track> create();
 

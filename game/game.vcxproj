@@ -139,6 +139,7 @@
   <ItemGroup>
     <ClInclude Include="src\car.h" />
     <ClInclude Include="src\chase_camera.h" />
+    <ClInclude Include="src\roadside.h" />
     <ClInclude Include="src\road_shape.h" />
     <ClInclude Include="src\example_layer.h" />
     <ClInclude Include="src\track.h" />
@@ -147,6 +148,7 @@
   <ItemGroup>
     <ClCompile Include="src\car.cpp" />
     <ClCompile Include="src\chase_camera.cpp" />
+    <ClCompile Include="src\roadside.cpp" />
     <ClCompile Include="src\road_shape.cpp" />
     <ClCompile Include="src\example_layer.cpp" />
     <ClCompile Include="src\game.cpp" />
