@@ -1,5 +1,13 @@
+#ifndef GLM_ENABLE_EXPERIMENTAL
+#define GLM_ENABLE_EXPERIMENTAL
+#endif
+
 #include "track.h"
 #include "road_shape.h"
+#include <iostream>
+
+#include <cmath>
+#include <glm/gtx/spline.hpp>
 
 namespace
 {
@@ -8,24 +16,87 @@ namespace
 	constexpr float k_road_height = 0.55f;
 	constexpr float k_tile_scale = 2.f;
 	constexpr float k_tile_length = 10.f;
+	constexpr float k_sample_spacing = 1.f;
 }
 
 track::track()
 {
 	build_centre_line();
+	build_samples();
 	build_tiles();
 }
 
 void track::build_centre_line()
 {
-	const float c = k_road_centre;
 	m_points = {
-		{ -c, 0.f, -c },
-		{ c, 0.f, -c },
-		{ c, 0.f,  c },
-		{ -c, 0.f,  c }
+		// city points
+		{ -80.f, 0.f, 80.f },
+		{ -80.f, 0.f, 40.f },
+		{ -80.f, 0.f, 10.f },
+		{ -70.f, 0.f, 0.f },
+		{ -30.f, 0.f, 0.f },
+		{-5.f, 0.f, 0.f},
+		{0.f, 0.f, -10.f},
+		// mountain points
+		{ 5.f, 0.f, -30.f },
+		{ 20.f, 0.f, -40.f },
+		{ 25.f, 0.f, -55.f },
+		{ 45.f, 0.f, -60.f },
+		{ 55.f, 0.f, -75.f },
+		// tunnel points
+		{ 70.f, 0.f, -80.f },
+		{ 90.f, 0.f, -80.f }
 	};
-	m_is_loop = true;
+	m_is_loop = false;
+}
+
+void track::build_samples() {
+
+	m_samples.clear();
+	const int num_points = (int)m_points.size();
+
+	// clamp the index so the first and last points are sampled
+	auto point = [&](int i) {
+		return m_points[glm::clamp(i, 0, num_points - 1)];
+		};
+
+	// sample the track using Catmull-Rom splines
+	for (int i = 0; i < num_points; ++i) {
+		const glm::vec3 p0 = point(i - 1), p1 = point(i), p2 = point(i + 1), p3 = point(i + 2);
+		const int steps = glm::max(1, (int)std::ceil(glm::length(p2 - p1) / k_sample_spacing));
+		for (int k = 0; k < steps; ++k) {
+			road_point rp;
+			rp.position = glm::catmullRom(p0, p1, p2, p3, (float)k / steps);
+			m_samples.push_back(rp);
+		}
+	}
+	road_point last;
+	last.position = m_points.back();
+	m_samples.push_back(last);
+
+	// calculate distance, direction and side for each sample
+	const glm::vec3 up(0.f, 1.f, 0.f);
+	float dist = 0.f;
+	for (size_t i = 0; i < m_samples.size(); ++i) {
+		if (i > 0)
+			dist += glm::length(m_samples[i].position - m_samples[i - 1].position);
+		m_samples[i].distance = dist;
+
+		const size_t a = (i + 1 < m_samples.size()) ? i : i-1;
+		m_samples[i].direction = glm::normalize(m_samples[a+1].position - m_samples[a].position);
+		m_samples[i].side = glm::normalize(glm::cross(m_samples[i].direction, up));
+	}
+
+	// debug print
+	float max_gap = 0.f;
+	for (size_t i = 1; i < m_samples.size(); ++i)
+		max_gap = glm::max(max_gap, glm::length(m_samples[i].position - m_samples[i - 1].position));
+	std::cout << "Track samples: " << m_samples.size() << ", max gap: " << max_gap << std::endl;
+
+	for (size_t i = 0; i < m_samples.size(); i+=20) {	
+		std::cout << "S" << i << "pos(" << m_samples[i].position.x << "," << m_samples[i].position.z << ") dir(" << m_samples[i].direction.x << "," << m_samples[i].direction.z << ") d=" << m_samples[i].distance << std::endl;
+	}
+
 }
 
 void track::build_tiles() {
