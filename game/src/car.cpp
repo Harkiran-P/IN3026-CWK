@@ -14,8 +14,8 @@ namespace
 
 	constexpr float k_car_size = 3.f;
 	constexpr float k_ground_height = 0.5f;
-	constexpr float k_start_x = -2.f;
-	constexpr float k_start_z = -5.f;
+	constexpr float k_start_x = 80.f;
+	constexpr float k_start_z = -80.f;
 }
 
 car::car()
@@ -34,6 +34,7 @@ car::car()
 	m_object = engine::game_object::create(props);
 	m_object->set_offset(car_model->offset());
 	m_position = m_object->position();
+	apply_transform();
 }
 
 void car::on_update(const engine::timestep& ts)
