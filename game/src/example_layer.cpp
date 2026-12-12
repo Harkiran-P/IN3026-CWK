@@ -98,6 +98,7 @@ void example_layer::on_update(const engine::timestep& time_step)
 		return;
 
 	m_car->on_update(time_step);
+	m_car->keep_on_road(*m_track);
 	m_chase_camera.on_update(m_3d_camera, *m_car, time_step);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));

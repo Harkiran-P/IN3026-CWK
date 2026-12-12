@@ -1,5 +1,7 @@
 #include "car.h"
 #include "transform_utils.h"
+#include "track.h"
+#include <limits>
 
 namespace
 {
@@ -9,13 +11,17 @@ namespace
 	constexpr float k_acceleration = 8.f;   //  while holding up (or down when reversing)
 	constexpr float k_brake = 14.f;  // while holding down but still moving forward
 	constexpr float k_friction = 4.f;   // slow-down
-	constexpr float k_turn_rate = 1.8f;  // radians per second at top speed
+	constexpr float k_turn_rate = 0.5f;  // radians per second at top speed
+	constexpr float k_steer_response = 4.f;
 	constexpr float k_world_limit = 195.f;  // keep the car on the terrain
 
 	constexpr float k_car_size = 3.f;
 	constexpr float k_ground_height = 0.5f;
 	constexpr float k_start_x = -180.f;
 	constexpr float k_start_z = 180.f;
+
+	constexpr float k_edge_road = 1.f;
+	constexpr float k_bounce = 0.5f;
 }
 
 car::car()
@@ -55,6 +61,32 @@ void car::on_update(const engine::timestep& ts)
 	apply_transform();
 }
 
+void car::keep_on_road(const track& road) {
+	const auto& samples = road.samples();
+	if (samples.empty()) return;
+
+	size_t best = 0;
+	float best_d2 = std::numeric_limits<float>::max();
+	for (size_t i = 0; i < samples.size(); ++i) {
+		const glm::vec2 d(m_position.x - samples[i].position.x, m_position.z - samples[i].position.z);
+		const float d2 = glm::dot(d, d);
+		if (d2 < best_d2) { best_d2 = d2; best = i; }
+	}
+	const road_point& s = samples[best];
+
+	glm::vec3 offset = m_position - s.position;
+	offset.y = 0.f;
+	const float sideways = glm::dot(offset, s.side);
+	const float limit = road.half_width() - k_edge_road;
+
+	if (std::abs(sideways) > limit) {
+		const float excess = std::abs(sideways) - limit;
+		m_position -= s.side * glm::sign(sideways) * excess;
+		m_speed *= k_bounce;
+		apply_transform();
+	}
+}
+
 void car::update_speed(float dt, bool up, bool down)
 {
 	if (up)
@@ -76,10 +108,11 @@ void car::update_speed(float dt, bool up, bool down)
 
 void car::update_heading(float dt, bool left, bool right)
 {
-	float steer = 0.f;
-	if (left)  steer += 1.f;
-	if (right) steer -= 1.f;
-	m_heading += steer * k_turn_rate * (m_speed / k_max_speed) * dt;
+	float target = 0.f;
+	if (left) target += 1.f;
+	if (right) target -= 1.f;
+	m_steer += (target - m_steer) * glm::min(1.f, k_steer_response * dt);
+	m_heading += m_steer * k_turn_rate * (m_speed / k_max_speed) * dt;
 }
 
 void car::apply_transform()

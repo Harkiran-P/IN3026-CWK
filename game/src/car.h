@@ -1,5 +1,6 @@
 #pragma once
 #include <engine.h>
+class track;
 
 class car{
 public:
@@ -8,6 +9,7 @@ public:
 
 	// Update the car's position and heading based on user input and time step
 	void on_update(const engine::timestep& ts);
+	void keep_on_road(const track& road);
 
 	// getters for the car's position, heading, speed, and forward direction
 	const glm::vec3& position() const { return m_position; }
@@ -31,4 +33,5 @@ private:
 	glm::vec3 m_position = { 0.0f, 0.0f, 0.0f };
 	float m_heading = 0.0f;
 	float m_speed = 0.0f;
+	float m_steer = 0.0f;
 };
