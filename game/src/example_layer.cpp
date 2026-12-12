@@ -60,11 +60,11 @@ example_layer::example_layer()
 
 	// Load the terrain texture and create a terrain mesh. Create a terrain object. Set its properties
 	std::vector<engine::ref<engine::texture_2d>> terrain_textures = { engine::texture_2d::create("assets/textures/asphalt.jpg", false) };
-	engine::ref<engine::terrain> terrain_shape = engine::terrain::create(100.f, 0.5f, 100.f);
+	engine::ref<engine::terrain> terrain_shape = engine::terrain::create(200.f, 0.5f, 200.f);
 	auto terrain_vertices = terrain_shape->mesh()->vertices();
 	const auto terrain_indices = terrain_shape->mesh()->indices();
 	for (uint32_t i = 16; i <= 19; ++i)
-		terrain_vertices[i].tex_coords *= 50.f;
+		terrain_vertices[i].tex_coords *= 100.f;
 	auto terrain_mesh = engine::mesh::create(terrain_vertices, terrain_indices);
 	engine::game_object_properties terrain_props;
 	terrain_props.meshes = { terrain_mesh };
