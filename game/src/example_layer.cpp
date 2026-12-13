@@ -11,6 +11,11 @@
 #include <cmath>
 #include <random>
 
+namespace
+{
+	constexpr float k_escape_depth = 20.f; // how far into the tunnel counts as escaped
+}
+
 example_layer::example_layer() 
     :m_2d_camera(-1.6f, 1.6f, -0.9f, 0.9f), 
     m_3d_camera((float)engine::application::window().width(), (float)engine::application::window().height(), 45.f, 0.1f, 300.f)
@@ -152,11 +157,16 @@ example_layer::~example_layer() {}
 
 void example_layer::on_update(const engine::timestep& time_step) 
 {
-	if (m_state == game_state::intro)
+	if (m_state != game_state::playing) 
 		return;
+
+	m_time += time_step.seconds();
 
 	m_car->on_update(time_step);
 	m_car->keep_on_road(*m_track);
+
+	if (m_track->distance_along(m_car->position()) >= m_track->tunnel_start() + k_escape_depth)
+		m_state = game_state::escaped;
 
 	static zone last_zone = zone::forest;
 	const zone current = m_track->get_zone(m_track->distance_along(m_car->position()));
@@ -214,6 +224,10 @@ void example_layer::on_render()
 	// Render text
 	if (m_state == game_state::intro)
 		m_hud->render_intro();
+	else if (m_state == game_state::playing)
+		m_hud->render_timer(m_time);
+	else
+		m_hud->render_end(m_time);
 } 
 
 void example_layer::on_event(engine::event& event) 

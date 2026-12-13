@@ -42,4 +42,6 @@ private:
 
 	game_state m_state{ game_state::intro };
 
+	float m_time = 0.f;
+
 };

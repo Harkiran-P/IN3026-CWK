@@ -1,6 +1,7 @@
 #include "hud.h"
 #include "platform/opengl/gl_shader.h"
 #include <glm/gtc/matrix_transform.hpp>
+#include <cstdio>
 
 namespace {
 	const glm::vec4 k_title_colour{ 1.f, 0.5f, 0.f, 1.f };
@@ -38,6 +39,34 @@ void hud::render_intro() const
 	draw_centred(title, h * k_title_y, title_scale, k_title_colour);
 	draw_centred("Arrow keys to move the car", h * k_controls_y, line_scale, k_text_colour);
 	draw_centred("Press ENTER to start", h * k_start_y, line_scale, k_text_colour);
+}
+
+float hud::title_scale() const
+{
+	const float w = (float)engine::application::window().width();
+	return k_title_width * w / m_text_manager->text_width("ESCAPE THE KAIJU", 1.f);
+}
+
+// Elapsed time in the top-left corner while playing
+void hud::render_timer(float seconds) const
+{
+	const float h = (float)engine::application::window().height();
+	char text[32];
+	std::snprintf(text, sizeof(text), "Time: %.1f s", seconds);
+	draw_shadow(text, 20.f, h - 60.f, title_scale() * k_line_scale, k_text_colour);
+}
+
+// End screen with the final time
+void hud::render_end(float seconds) const
+{
+	const float h = (float)engine::application::window().height();
+	const float line_scale = title_scale() * k_line_scale;
+	char text[32];
+	std::snprintf(text, sizeof(text), "Your time: %.1f s", seconds);
+
+	draw_centred("YOU ESCAPED!", h * k_title_y, title_scale(), k_title_colour);
+	draw_centred(text, h * 0.42f, line_scale * 1.4f, k_text_colour);
+	draw_centred("The kaiju couldn't fit in the tunnel!", h * k_controls_y, line_scale, k_text_colour);
 }
 
 void hud::draw_shadow(const std::string& text, float x, float y, float scale, const glm::vec4& colour) const
