@@ -147,6 +147,7 @@
     <ClInclude Include="src\example_layer.h" />
     <ClInclude Include="src\track.h" />
     <ClInclude Include="src\transform_utils.h" />
+    <ClInclude Include="src\tunnel.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\car.cpp" />
@@ -158,6 +159,7 @@
     <ClCompile Include="src\example_layer.cpp" />
     <ClCompile Include="src\game.cpp" />
     <ClCompile Include="src\track.cpp" />
+    <ClCompile Include="src\tunnel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\engine\engine.vcxproj">

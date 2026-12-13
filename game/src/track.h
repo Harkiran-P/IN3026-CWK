@@ -41,6 +41,10 @@ private:
 	void build_centre_line();
 	void build_samples();
 	void build_road();
+
+	void build_tunnel();
+	engine::ref<engine::game_object> m_tunnel;
+
 	engine::ref<engine::game_object> m_road;
 	std::vector<road_point> m_samples;
 

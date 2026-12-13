@@ -4,6 +4,7 @@
 
 #include "track.h"
 #include "road_shape.h"
+#include "tunnel.h"
 #include <iostream>
 
 #include <cmath>
@@ -17,6 +18,8 @@ namespace
 	constexpr float k_sample_spacing = 1.f;
 	constexpr int k_city_start_point = 15;
 	constexpr int k_tunnel_start_point = 21;
+	constexpr float k_tunnel_radius = 6.5f;  
+	constexpr float k_tunnel_thickness = 1.f;  
 }
 
 track::track()
@@ -25,6 +28,7 @@ track::track()
 	build_samples();
 	build_zone();
 	build_road();
+	build_tunnel();
 }
 
 void track::build_centre_line()
@@ -148,7 +152,24 @@ void track::build_road() {
 	props.position = glm::vec3(0.f, k_road_height, 0.f);
 	props.is_static = true;
 	m_road = engine::game_object::create(props);
+}
 
+// Builds the tunnel arch over every road sample in the TUNNEL zone
+void track::build_tunnel()
+{
+	std::vector<road_point> tunnel_samples;
+	for (const road_point& s : m_samples)
+		if (s.distance >= m_tunnel_start)
+			tunnel_samples.push_back(s);
+	if (tunnel_samples.size() < 2) return;
+
+	auto shape = tunnel::create(tunnel_samples, k_tunnel_radius, k_tunnel_thickness, k_tile_length);
+	engine::game_object_properties props;
+	props.meshes = { shape->mesh() };
+	props.textures = { engine::texture_2d::create("assets/textures/mountain.jpg", false) }; 
+	props.position = glm::vec3(0.f, k_road_height, 0.f);
+	props.is_static = true;
+	m_tunnel = engine::game_object::create(props);
 }
 
 // sample a point on the track where 0 is the start and 1 is the end
@@ -189,6 +210,7 @@ float track::dist_from_centre(const glm::vec3& pos) const
 void track::render(const engine::ref<engine::shader>& shader) const
 {
 	engine::renderer::submit(shader, m_road);
+	if (m_tunnel) engine::renderer::submit(shader, m_tunnel);
 }
 
 engine::ref<track> track::create()
