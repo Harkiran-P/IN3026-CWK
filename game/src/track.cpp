@@ -180,21 +180,10 @@ float track::half_width() const
 // calculate the distance from a point to the centre line of the track
 float track::dist_from_centre(const glm::vec3& pos) const
 {
-	const int point_count = (int)m_points.size();
-	const int segment_count = m_is_loop ? point_count : point_count - 1;
-	const glm::vec2 p(pos.x, pos.z);
-
-	float closest = std::numeric_limits<float>::max();
-	for (int i = 0; i < segment_count; ++i) {
-		const glm::vec3& a3 = m_points[i];
-		const glm::vec3& b3 = m_points[(i + 1) % point_count];
-		const glm::vec2 a(a3.x, a3.z), b(b3.x, b3.z);
-
-		const glm::vec2 ab = b - a;
-		const float t = glm::clamp(glm::dot(p - a, ab) / glm::dot(ab, ab), 0.f, 1.f);
-		closest = glm::min(closest, glm::length(p - (a + t * ab)));
-	}
-	return closest;
+	// Distance (ignoring height) from a position to the nearest point on the road's centre line
+	if (m_samples.empty()) return 0.f;
+	const glm::vec3& p = m_samples[nearest_sample(pos)].position;
+	return glm::length(glm::vec2(pos.x - p.x, pos.z - p.z));
 }
 
 void track::render(const engine::ref<engine::shader>& shader) const

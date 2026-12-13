@@ -22,6 +22,7 @@ private:
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};
 	engine::ref<track> 				m_track{};
+	std::vector<engine::ref<engine::game_object>> m_mountains;
 	engine::ref<hud> m_hud{};
 
 	engine::ref<roadside> 			m_stop_signs;

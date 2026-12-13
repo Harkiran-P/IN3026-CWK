@@ -31,7 +31,7 @@ private:
 
 	engine::ref<engine::game_object> m_object;
 	glm::vec3 m_position = { 0.0f, 0.0f, 0.0f };
-	float m_heading = 0.0f;
+	float m_heading = 5.0f;
 	float m_speed = 0.0f;
 	float m_steer = 0.0f;
 };

@@ -6,8 +6,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "engine/events/key_event.h"
 #include "engine/utils/track.h"
+#include "mountain.h"
 
 #include <cmath>
+#include <random>
 
 example_layer::example_layer() 
     :m_2d_camera(-1.6f, 1.6f, -0.9f, 0.9f), 
@@ -80,6 +82,44 @@ example_layer::example_layer()
 
 	m_track = track::create();
 
+	auto rock = engine::texture_2d::create("assets/textures/mountain.jpg", false); 
+	std::mt19937 rng(42); 
+	std::uniform_real_distribution<float> rand_radius(12.f, 30.f);
+	std::uniform_real_distribution<float> rand_height(1.0f, 1.8f); 
+	std::uniform_real_distribution<float> rand_spin(0.f, glm::two_pi<float>());
+
+	const auto& samples = m_track->samples();
+	const float hw = m_track->half_width();
+	for (size_t i = 0; i < samples.size(); i += 25) 
+	{
+		const road_point& s = samples[i];
+		if (m_track->get_zone(s.distance) != zone::forest) break;
+
+		for (float side : { -1.f, 1.f })
+		{
+			float radius = rand_radius(rng);
+			const glm::vec3 centre = s.position + s.side * side * (hw + 3.f + radius);
+
+			// Keep clear of every part of the road (important on the switchbacks)
+			const float clearance = m_track->dist_from_centre(centre) - hw - 2.f;
+			radius = glm::min(radius, clearance);
+			if (radius < 6.f) continue; // too tight a spot, so skip it
+
+			// Stay on the terrain
+			if (std::abs(centre.x) + radius > 195.f || std::abs(centre.z) + radius > 195.f) continue;
+
+			engine::game_object_properties props;
+			props.meshes = { mountain::create(radius, radius * rand_height(rng))->mesh() };
+			props.textures = { rock };
+			props.position = glm::vec3(centre.x, 0.5f, centre.z);
+			props.rotation_axis = glm::vec3(0.f, 1.f, 0.f);
+			props.rotation_amount = rand_spin(rng); // vary where the texture seam is
+			props.is_static = true;
+			m_mountains.push_back(engine::game_object::create(props));
+		}
+	}
+	std::cout << "Mountains placed: " << m_mountains.size() << "\n";
+
 	roadside_settings sign_settings;
 	sign_settings.model_path = "assets/models/Prop_StopSign/Prop_StopSign/fbx/Prop_StopSign.fbx";
 	sign_settings.count = 10;
@@ -141,6 +181,9 @@ void example_layer::on_render()
 	engine::renderer::submit(mesh_shader, m_terrain);
 
 	m_track->render(mesh_shader);
+
+	for (const auto& m : m_mountains)
+		engine::renderer::submit(mesh_shader, m);
 
 	m_stop_signs->render(mesh_shader);
 
