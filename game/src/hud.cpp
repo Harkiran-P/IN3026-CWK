@@ -69,6 +69,18 @@ void hud::render_end(float seconds) const
 	draw_centred("The kaiju couldn't fit in the tunnel!", h * k_controls_y, line_scale, k_text_colour);
 }
 
+// Game over screen when the kaiju catches the car
+void hud::render_caught(float seconds) const
+{
+	const float h = (float)engine::application::window().height();
+	const float line_scale = title_scale() * k_line_scale;
+	char text[32];
+	std::snprintf(text, sizeof(text), "You survived %.1f s", seconds);
+
+	draw_centred("THE KAIJU GOT YOU!", h * k_title_y, title_scale(), k_title_colour);
+	draw_centred(text, h * 0.42f, line_scale * 1.4f, k_text_colour);
+}
+
 void hud::draw_shadow(const std::string& text, float x, float y, float scale, const glm::vec4& colour) const
 {
 	m_text_manager->render_text(m_text_shader, text, x + k_shadow_offset, y - k_shadow_offset, scale, k_shadow_colour);

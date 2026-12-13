@@ -10,7 +10,8 @@ public:
 	void render_intro() const;
 
 	void render_timer(float seconds) const; 
-	void render_end(float seconds) const;  
+	void render_end(float seconds) const;
+	void render_caught(float seconds) const;
 	static engine::ref<hud> create();
 
 

@@ -6,6 +6,7 @@
 #include "road_shape.h"
 #include "tunnel.h"
 #include <iostream>
+#include <algorithm>
 
 #include <cmath>
 #include <glm/gtx/spline.hpp>
@@ -128,6 +129,13 @@ size_t track::nearest_sample(const glm::vec3& pos) const {
 
 float track::distance_along(const glm::vec3& pos) const {
 	return m_samples.empty() ? 0.f : m_samples[nearest_sample(pos)].distance;
+}
+
+road_point track::point_at(float distance) const
+{
+	auto it = std::lower_bound(m_samples.begin(), m_samples.end(), distance,
+		[](const road_point& p, float d) { return p.distance < d; });
+	return it == m_samples.end() ? m_samples.back() : *it;
 }
 
 void track::build_zone() {

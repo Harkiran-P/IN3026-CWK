@@ -6,6 +6,7 @@
 #include "roadside.h"
 #include "game_state.h"
 #include "hud.h"
+#include "kaiju.h"
 
 class example_layer : public engine::layer
 {
@@ -21,6 +22,7 @@ private:
 	engine::ref<engine::skybox>			m_skybox{};
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};
+	engine::ref<kaiju> m_kaiju{};
 	engine::ref<track> 				m_track{};
 	std::vector<engine::ref<engine::game_object>> m_mountains;
 	engine::ref<hud> m_hud{};

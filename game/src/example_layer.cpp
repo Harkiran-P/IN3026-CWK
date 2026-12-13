@@ -87,6 +87,8 @@ example_layer::example_layer()
 
 	m_track = track::create();
 
+	m_kaiju = kaiju::create(*m_track);
+
 	auto rock = engine::texture_2d::create("assets/textures/mountain.jpg", false); 
 	std::mt19937 rng(42); 
 	std::uniform_real_distribution<float> rand_radius(12.f, 30.f);
@@ -165,7 +167,12 @@ void example_layer::on_update(const engine::timestep& time_step)
 	m_car->on_update(time_step);
 	m_car->keep_on_road(*m_track);
 
-	if (m_track->distance_along(m_car->position()) >= m_track->tunnel_start() + k_escape_depth)
+	const float car_distance = m_track->distance_along(m_car->position());
+
+	m_kaiju->on_update(time_step.seconds(), *m_track, car_distance);
+	if (m_kaiju->has_caught())
+		m_state = game_state::caught;
+	else if (car_distance >= m_track->tunnel_start() + k_escape_depth)
 		m_state = game_state::escaped;
 
 	static zone last_zone = zone::forest;
@@ -219,6 +226,8 @@ void example_layer::on_render()
 
 	engine::renderer::submit(mesh_shader, m_car->object());
 
+	engine::renderer::submit(mesh_shader, m_kaiju->object());
+
 	engine::renderer::end_scene();
 
 	// Render text
@@ -226,8 +235,10 @@ void example_layer::on_render()
 		m_hud->render_intro();
 	else if (m_state == game_state::playing)
 		m_hud->render_timer(m_time);
-	else
+	else if (m_state == game_state::escaped)
 		m_hud->render_end(m_time);
+	else
+		m_hud->render_caught(m_time);
 } 
 
 void example_layer::on_event(engine::event& event) 
