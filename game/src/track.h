@@ -30,7 +30,7 @@ public:
 	road_point sample(float s) const;
 	float half_width() const;
 	float dist_from_centre(const glm::vec3& pos) const;
-	const std::vector<road_point> samples() const { return m_samples; }
+	const std::vector<road_point>& samples() const { return m_samples; }
 	float length() const { return m_samples.empty() ? 0.f : m_samples.back().distance;}
 	zone get_zone(float distance) const;
 	float distance_along(const glm::vec3& pos) const;

@@ -5,7 +5,7 @@
 
 namespace {
 	constexpr float k_ground_height = 0.5f;
-	constexpr int k_max_attempts = 20;
+	constexpr int k_max_attempts = 60;
 }
 
 roadside::roadside(const track& track, const roadside_settings& settings)
@@ -24,16 +24,33 @@ void roadside::spawn(const track& track, int count)
 }
 
 void roadside::spawn_one(const track& track) {
-	std::uniform_real_distribution<float> along(0.f, 1.f);
+	const auto& samples = track.samples();
+	std::uniform_int_distribution<size_t> pick(0, samples.size() - 1);
 	std::uniform_int_distribution<int> side_pick(0, 1);
-	const float dist = track.half_width() + m_settings.margin;
+	std::uniform_real_distribution<float> extra(0.f, m_settings.spread);
+	const float min_dist = track.half_width() + m_settings.margin;
 
 	for (int attempt = 0; attempt < k_max_attempts; ++attempt) {
-		const road_point rp = track.sample(along(m_rng));
-		const glm::vec3 away = rp.side * (side_pick(m_rng) == 0 ? 1.f : -1.f);
-		const glm::vec3 base = rp.position + away * dist;
+		const road_point& rp = samples[pick(m_rng)];
+		if (m_settings.forest_only && track.get_zone(rp.distance) != zone::forest)
+			continue;
 
-		if (track.dist_from_centre(base) < dist - 0.01f)
+		const glm::vec3 away = rp.side * (side_pick(m_rng) == 0 ? 1.f : -1.f);
+		const glm::vec3 base = rp.position + away * (min_dist + extra(m_rng));
+
+		if (track.dist_from_centre(base) < min_dist)
+			continue;
+
+		bool blocked = false;
+		for (const avoid_circle& c : m_settings.avoid)
+		{
+			if (glm::length(glm::vec2(base.x - c.centre.x, base.z - c.centre.z)) < c.radius + 1.f)
+			{
+				blocked = true;
+				break;
+			}
+		}
+		if (blocked)
 			continue;
 
 		place_object(base, -away);

@@ -26,6 +26,7 @@ private:
 	engine::ref<hud> m_hud{};
 
 	engine::ref<roadside> 			m_stop_signs;
+	engine::ref<roadside> m_trees;
 
 	engine::DirectionalLight            m_directionalLight;
 

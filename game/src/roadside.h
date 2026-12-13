@@ -6,6 +6,11 @@
 
 class track;
 
+struct avoid_circle {
+	glm::vec3 centre;
+	float radius;
+};
+
 struct roadside_settings {
 	std::string model_path;
 	int count = 10;
@@ -15,6 +20,9 @@ struct roadside_settings {
 	float margin = 2.5f;
 	float yaw_offset = 0.f;
 	unsigned int seed = 7;
+	float spread = 0.f;
+	bool forest_only = false;
+	std::vector<avoid_circle> avoid;
 };
 
 class roadside

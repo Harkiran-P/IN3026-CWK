@@ -90,6 +90,9 @@ example_layer::example_layer()
 
 	const auto& samples = m_track->samples();
 	const float hw = m_track->half_width();
+
+	std::vector<avoid_circle> mountain_areas;
+
 	for (size_t i = 0; i < samples.size(); i += 25) 
 	{
 		const road_point& s = samples[i];
@@ -116,6 +119,8 @@ example_layer::example_layer()
 			props.rotation_amount = rand_spin(rng); // vary where the texture seam is
 			props.is_static = true;
 			m_mountains.push_back(engine::game_object::create(props));
+
+			mountain_areas.push_back({ centre, radius });
 		}
 	}
 	std::cout << "Mountains placed: " << m_mountains.size() << "\n";
@@ -125,6 +130,19 @@ example_layer::example_layer()
 	sign_settings.count = 10;
 	sign_settings.height = 2.2f;
 	m_stop_signs = roadside::create(*m_track, sign_settings);
+
+	roadside_settings tree_settings;
+	tree_settings.model_path = "assets/models/Tree/PineTree_1.fbx";
+	tree_settings.count = 400;
+	tree_settings.height = 8.f;
+	tree_settings.min_scale = 0.7f;
+	tree_settings.max_scale = 1.4f;
+	tree_settings.margin = 2.f;
+	tree_settings.spread = 30.f;
+	tree_settings.forest_only = true;
+	tree_settings.seed = 11;
+	tree_settings.avoid = mountain_areas;
+	m_trees = roadside::create(*m_track, tree_settings);
 
 	m_hud = hud::create();
 }
@@ -186,6 +204,8 @@ void example_layer::on_render()
 		engine::renderer::submit(mesh_shader, m);
 
 	m_stop_signs->render(mesh_shader);
+
+	m_trees->render(mesh_shader);
 
 	engine::renderer::submit(mesh_shader, m_car->object());
 
