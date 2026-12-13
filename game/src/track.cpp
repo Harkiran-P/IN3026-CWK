@@ -15,12 +15,15 @@ namespace
 	constexpr float k_road_height = 0.55f;
 	constexpr float k_tile_length = 10.f;
 	constexpr float k_sample_spacing = 1.f;
+	constexpr int k_city_start_point = 15;
+	constexpr int k_tunnel_start_point = 21;
 }
 
 track::track()
 {
 	build_centre_line();
 	build_samples();
+	build_zone();
 	build_road();
 }
 
@@ -105,6 +108,34 @@ void track::build_samples() {
 		std::cout << "S" << i << "pos(" << m_samples[i].position.x << "," << m_samples[i].position.z << ") dir(" << m_samples[i].direction.x << "," << m_samples[i].direction.z << ") d=" << m_samples[i].distance << std::endl;
 	}
 
+}
+
+// finds the sampled track point nearest to a 3D position on the XZ plane
+size_t track::nearest_sample(const glm::vec3& pos) const {
+	size_t best = 0;
+	float best_d2 = std::numeric_limits<float>::max();
+	for (size_t i = 0; i < m_samples.size(); ++i) {
+		const glm::vec2 d(pos.x - m_samples[i].position.x, pos.z - m_samples[i].position.z);
+		const float d2 = glm::dot(d, d);
+		if (d2 < best_d2) { best_d2 = d2; best = i; }
+	}
+	return best;
+}
+
+float track::distance_along(const glm::vec3& pos) const {
+	return m_samples.empty() ? 0.f : m_samples[nearest_sample(pos)].distance;
+}
+
+void track::build_zone() {
+	m_city_start = distance_along(m_points[k_city_start_point]);
+	m_tunnel_start = distance_along(m_points[k_tunnel_start_point]);
+	std::cout << "CITY starts at" << m_city_start << ", TUNNEL starts at " << m_tunnel_start << "\n";
+}
+
+zone track::get_zone(float distance) const{
+	if (distance >= m_tunnel_start) return zone::tunnel;
+	if (distance >= m_city_start) return zone::city;
+	return zone::forest;
 }
 
 // build a road mesh from the samples

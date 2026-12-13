@@ -99,6 +99,14 @@ void example_layer::on_update(const engine::timestep& time_step)
 
 	m_car->on_update(time_step);
 	m_car->keep_on_road(*m_track);
+
+	static zone last_zone = zone::forest;
+	const zone current = m_track->get_zone(m_track->distance_along(m_car->position()));
+	if (current != last_zone) {
+		std::cout << "Zone: " << zone_name(current) << "\n";
+		last_zone = current;
+	}
+
 	m_chase_camera.on_update(m_3d_camera, *m_car, time_step);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
