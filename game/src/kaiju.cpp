@@ -36,6 +36,15 @@ kaiju::kaiju(const track& road) : m_distance(k_start_distance)
 	place(road);
 }
 
+void kaiju::reset(const track& road)
+{
+	m_state = kaiju_state::asleep;
+	m_distance = k_start_distance;
+	m_timer = 0.f;
+	m_caught = false;
+	place(road);
+}
+
 void kaiju::on_update(float dt, const track& road, float car_distance)
 {
 	m_timer += dt;

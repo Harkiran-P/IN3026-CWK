@@ -19,6 +19,7 @@ namespace
 	constexpr float k_ground_height = 0.5f;
 	constexpr float k_start_x = -180.f;
 	constexpr float k_start_z = 180.f;
+	constexpr float k_start_heading = -1.5707963f;
 
 	constexpr float k_edge_road = 1.f;
 	constexpr float k_bounce = 0.5f;
@@ -39,7 +40,17 @@ car::car()
 
 	m_object = engine::game_object::create(props);
 	m_object->set_offset(car_model->offset());
-	m_position = m_object->position();
+	m_start_position = m_object->position();
+	reset();
+}
+
+// Put the car back on the start line, stationary and facing down the road
+void car::reset()
+{
+	m_position = m_start_position;
+	m_heading = k_start_heading;
+	m_speed = 0.f;
+	m_steer = 0.f;
 	apply_transform();
 }
 

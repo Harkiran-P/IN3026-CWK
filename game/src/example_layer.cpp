@@ -239,7 +239,16 @@ void example_layer::on_render()
 		m_hud->render_end(m_time);
 	else
 		m_hud->render_caught(m_time);
-} 
+}
+
+void example_layer::restart()
+{
+	m_car->reset();
+	m_kaiju->reset(*m_track);
+	m_chase_camera.reset(m_3d_camera, *m_car);
+	m_time = 0.f;
+	m_state = game_state::playing;
+}
 
 void example_layer::on_event(engine::event& event) 
 { 
@@ -253,6 +262,10 @@ void example_layer::on_event(engine::event& event)
 		if (e.key_code() == engine::key_codes::KEY_ENTER && m_state == game_state::intro)
 		{
 			m_state = game_state::playing;
+		}
+		if (e.key_code() == engine::key_codes::KEY_R && m_state != game_state::intro)
+		{
+			restart();
 		}
     } 
 }

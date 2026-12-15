@@ -11,6 +11,8 @@ public:
 	void on_update(const engine::timestep& ts);
 	void keep_on_road(const track& road);
 
+	void reset();
+
 	// getters for the car's position, heading, speed, and forward direction
 	const glm::vec3& position() const { return m_position; }
 	float heading() const { return m_heading; }
@@ -31,6 +33,7 @@ private:
 
 	engine::ref<engine::game_object> m_object;
 	glm::vec3 m_position = { 0.0f, 0.0f, 0.0f };
+	glm::vec3 m_start_position = { 0.0f, 0.0f, 0.0f };
 	float m_heading = -1.5707963f;
 	float m_speed = 0.0f;
 	float m_steer = 0.0f;

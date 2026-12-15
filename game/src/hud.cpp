@@ -38,6 +38,7 @@ void hud::render_intro() const
 
 	draw_centred(title, h * k_title_y, title_scale, k_title_colour);
 	draw_centred("Arrow keys to move the car", h * k_controls_y, line_scale, k_text_colour);
+	draw_centred("Arrow keys: drive   R: restart   ESC: quit", h * k_controls_y, line_scale, k_text_colour);
 	draw_centred("Press ENTER to start", h * k_start_y, line_scale, k_text_colour);
 }
 
@@ -67,6 +68,7 @@ void hud::render_end(float seconds) const
 	draw_centred("YOU ESCAPED!", h * k_title_y, title_scale(), k_title_colour);
 	draw_centred(text, h * 0.42f, line_scale * 1.4f, k_text_colour);
 	draw_centred("The kaiju couldn't fit in the tunnel!", h * k_controls_y, line_scale, k_text_colour);
+	draw_centred("Press R to play again", h * k_start_y, line_scale, k_text_colour);
 }
 
 // Game over screen when the kaiju catches the car
@@ -79,6 +81,7 @@ void hud::render_caught(float seconds) const
 
 	draw_centred("THE KAIJU GOT YOU!", h * k_title_y, title_scale(), k_title_colour);
 	draw_centred(text, h * 0.42f, line_scale * 1.4f, k_text_colour);
+	draw_centred("Press R to try again", h * k_start_y, line_scale, k_text_colour);
 }
 
 void hud::draw_shadow(const std::string& text, float x, float y, float scale, const glm::vec4& colour) const

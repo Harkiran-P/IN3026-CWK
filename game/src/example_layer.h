@@ -19,6 +19,7 @@ public:
 	void on_event(engine::event& event) override;
 
 private:
+	void restart();
 	engine::ref<engine::skybox>			m_skybox{};
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};

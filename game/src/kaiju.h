@@ -11,6 +11,7 @@ class kaiju
 public:
 	kaiju(const track& road);
 	void on_update(float dt, const track& road, float car_distance);
+	void reset(const track& road);
 	bool has_caught() const { return m_caught; }
 	kaiju_state state() const { return m_state; }
 	const engine::ref<engine::game_object>& object() const { return m_object; }
