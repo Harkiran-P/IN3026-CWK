@@ -37,7 +37,6 @@ void hud::render_intro() const
 	const float line_scale = title_scale * k_line_scale;
 
 	draw_centred(title, h * k_title_y, title_scale, k_title_colour);
-	draw_centred("Arrow keys to move the car", h * k_controls_y, line_scale, k_text_colour);
 	draw_centred("Arrow keys: drive   R: restart   ESC: quit", h * k_controls_y, line_scale, k_text_colour);
 	draw_centred("Press ENTER to start", h * k_start_y, line_scale, k_text_colour);
 }

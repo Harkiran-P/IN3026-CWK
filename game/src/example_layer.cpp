@@ -184,26 +184,52 @@ void example_layer::on_update(const engine::timestep& time_step)
 
 	m_chase_camera.on_update(m_3d_camera, *m_car, time_step);
 
+	m_rear_mirror.on_update(*m_car);
+
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
 	m_audio_manager->update_with_camera(m_3d_camera);
 }
 
-void example_layer::on_render() 
+void example_layer::on_render()
 {
-    engine::render_command::clear_color({0.2f, 0.3f, 0.3f, 1.0f}); 
-    engine::render_command::clear();
+	engine::render_command::clear_color({ 0.2f, 0.3f, 0.3f, 1.0f });
+	engine::render_command::clear();
 
+	render_scene(m_3d_camera);
+
+	// Draw the world again, looking backwards, inside the mirror
+	if (m_state == game_state::playing)
+	{
+		m_rear_mirror.begin();
+		render_scene(m_rear_mirror.camera());
+		m_rear_mirror.end();
+	}
+
+	// Render text
+	if (m_state == game_state::intro)
+		m_hud->render_intro();
+	else if (m_state == game_state::playing)
+		m_hud->render_timer(m_time);
+	else if (m_state == game_state::escaped)
+		m_hud->render_end(m_time);
+	else
+		m_hud->render_caught(m_time);
+}
+
+// Draws the whole 3D world from the given camera
+void example_layer::render_scene(engine::perspective_camera& camera)
+{
 	// Set up  shader. (renders textures and materials)
 	const auto mesh_shader = engine::renderer::shaders_library()->get("mesh");
-	engine::renderer::begin_scene(m_3d_camera, mesh_shader);
+	engine::renderer::begin_scene(camera, mesh_shader);
 
 	// Set up some of the scene's parameters in the shader
-	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gEyeWorldPos", m_3d_camera.position());
+	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gEyeWorldPos", camera.position());
 
-	// Position the skybox centred on the player and render it
+	// Position the skybox centred on the camera and render it
 	glm::mat4 skybox_transform(1.0f);
-	skybox_transform = glm::translate(skybox_transform, m_3d_camera.position());
+	skybox_transform = glm::translate(skybox_transform, camera.position());
 	for (const auto& texture : m_skybox->textures())
 	{
 		texture->bind();
@@ -221,24 +247,11 @@ void example_layer::on_render()
 		engine::renderer::submit(mesh_shader, m);
 
 	m_stop_signs->render(mesh_shader);
-
 	m_trees->render(mesh_shader);
 
 	engine::renderer::submit(mesh_shader, m_car->object());
-
 	engine::renderer::submit(mesh_shader, m_kaiju->object());
-
 	engine::renderer::end_scene();
-
-	// Render text
-	if (m_state == game_state::intro)
-		m_hud->render_intro();
-	else if (m_state == game_state::playing)
-		m_hud->render_timer(m_time);
-	else if (m_state == game_state::escaped)
-		m_hud->render_end(m_time);
-	else
-		m_hud->render_caught(m_time);
 }
 
 void example_layer::restart()

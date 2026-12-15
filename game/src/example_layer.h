@@ -7,6 +7,7 @@
 #include "game_state.h"
 #include "hud.h"
 #include "kaiju.h"
+#include "rear_mirror.h"
 
 class example_layer : public engine::layer
 {
@@ -20,6 +21,7 @@ public:
 
 private:
 	void restart();
+	void render_scene(engine::perspective_camera& camera); 
 	engine::ref<engine::skybox>			m_skybox{};
 	engine::ref<engine::game_object>	m_terrain{};
 	engine::ref<car>					m_car{};
@@ -41,6 +43,7 @@ private:
 
 	engine::orthographic_camera       m_2d_camera;
 	engine::perspective_camera        m_3d_camera;
+	rear_mirror                       m_rear_mirror;
 	chase_camera                      m_chase_camera;
 
 	game_state m_state{ game_state::intro };

@@ -20,7 +20,10 @@ namespace engine
         static void clear();  
         static void clear_color(const glm::vec4& color);  
         static void resize_viewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height);
-        
+
+        static void clear_region(uint32_t x, uint32_t y, uint32_t width, uint32_t height);
+        static void set_mirrored(bool mirrored);
+
         static void enable_wireframe();
 		static void enable_depth_mask();
 		static void disable_depth_mask();

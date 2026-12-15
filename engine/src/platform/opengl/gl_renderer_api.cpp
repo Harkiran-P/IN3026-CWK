@@ -50,6 +50,19 @@ void engine::renderer_api::resize_viewport(uint32_t x, uint32_t y, uint32_t widt
     glViewport(x, y, width, height);
 }
 
+// Clears colour and depth inside one rectangle
+void engine::renderer_api::clear_region(uint32_t x, uint32_t y, uint32_t width, uint32_t height)
+{
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(x, y, width, height);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_SCISSOR_TEST);
+}
+void engine::renderer_api::set_mirrored(bool mirrored)
+{
+    glFrontFace(mirrored ? GL_CW : GL_CCW);
+}
+
 void engine::renderer_api::draw_indexed(const ref<vertex_array>& vertex_array)
 {
     glDrawElements(GL_TRIANGLES, vertex_array->index_buffer()->count(), GL_UNSIGNED_INT, nullptr);

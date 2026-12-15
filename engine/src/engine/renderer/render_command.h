@@ -17,6 +17,16 @@ namespace engine
             renderer_api::resize_viewport(x,y,width, height);
         }
 
+        static void clear_region(uint32_t x, uint32_t y, uint32_t width, uint32_t height)
+        {
+            renderer_api::clear_region(x, y, width, height);
+        }
+
+        static void set_mirrored(bool mirrored)
+        {
+            renderer_api::set_mirrored(mirrored);
+        }
+
         static void clear_color(const glm::vec4 &color)
         {
             renderer_api::clear_color(color);

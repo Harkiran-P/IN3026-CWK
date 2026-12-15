@@ -143,6 +143,7 @@
     <ClInclude Include="src\hud.h" />
     <ClInclude Include="src\kaiju.h" />
     <ClInclude Include="src\mountain.h" />
+    <ClInclude Include="src\rear_mirror.h" />
     <ClInclude Include="src\roadside.h" />
     <ClInclude Include="src\road_shape.h" />
     <ClInclude Include="src\example_layer.h" />
@@ -156,6 +157,7 @@
     <ClCompile Include="src\hud.cpp" />
     <ClCompile Include="src\kaiju.cpp" />
     <ClCompile Include="src\mountain.cpp" />
+    <ClCompile Include="src\rear_mirror.cpp" />
     <ClCompile Include="src\roadside.cpp" />
     <ClCompile Include="src\road_shape.cpp" />
     <ClCompile Include="src\example_layer.cpp" />
