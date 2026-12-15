@@ -8,6 +8,7 @@
 #include "hud.h"
 #include "kaiju.h"
 #include "rear_mirror.h"
+#include "village.h"
 
 class example_layer : public engine::layer
 {
@@ -32,6 +33,7 @@ private:
 
 	engine::ref<roadside> 			m_stop_signs;
 	engine::ref<roadside> m_trees;
+	engine::ref<village> m_village;
 
 	engine::DirectionalLight            m_directionalLight;
 

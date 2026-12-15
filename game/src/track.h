@@ -36,6 +36,7 @@ public:
 	float distance_along(const glm::vec3& pos) const;
 	road_point point_at(float distance) const;
 	float tunnel_start() const { return m_tunnel_start; }
+	float city_start() const { return m_city_start; }
 	static engine::ref<track> create();
 
 private:

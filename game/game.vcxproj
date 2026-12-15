@@ -150,6 +150,7 @@
     <ClInclude Include="src\track.h" />
     <ClInclude Include="src\transform_utils.h" />
     <ClInclude Include="src\tunnel.h" />
+    <ClInclude Include="src\village.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\car.cpp" />
@@ -164,6 +165,7 @@
     <ClCompile Include="src\game.cpp" />
     <ClCompile Include="src\track.cpp" />
     <ClCompile Include="src\tunnel.cpp" />
+    <ClCompile Include="src\village.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\engine\engine.vcxproj">

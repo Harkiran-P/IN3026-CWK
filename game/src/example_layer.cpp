@@ -150,6 +150,7 @@ example_layer::example_layer()
 	tree_settings.seed = 11;
 	tree_settings.avoid = mountain_areas;
 	m_trees = roadside::create(*m_track, tree_settings);
+	m_village = village::create(*m_track, mountain_areas);
 
 	m_hud = hud::create();
 }
@@ -248,6 +249,8 @@ void example_layer::render_scene(engine::perspective_camera& camera)
 
 	m_stop_signs->render(mesh_shader);
 	m_trees->render(mesh_shader);
+
+	m_village->render(mesh_shader);
 
 	engine::renderer::submit(mesh_shader, m_car->object());
 	engine::renderer::submit(mesh_shader, m_kaiju->object());
