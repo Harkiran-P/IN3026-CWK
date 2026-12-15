@@ -7,14 +7,25 @@
 namespace
 {
 	constexpr float k_height = 18.f;             // kaiju height in world units
-	constexpr float k_start_distance = -25.f;    // sleeps 25 units behind the start line
-	constexpr float k_wake_distance = 30.f;      // wakes when the car is this far along
-	constexpr float k_wake_time = 2.f;           // seconds spent waking up (head start)
-	constexpr float k_chase_speed = 10.f;        // a bit slower than the car's top speed (12)
+	constexpr float k_start_distance = -19.f;    // sleeps just behind the start line
+	constexpr float k_wake_distance = 10.f;      // wakes when the car is this far along
+	constexpr float k_wake_time = 1.5f;          // seconds spent waking up (head start)
+	constexpr float k_far_gap = 40.f;            // further away than this: sprint
+	constexpr float k_near_gap = 25.f;           // closer than this: ease off slightly
+	constexpr float k_sprint_speed = 16.f;
+	constexpr float k_hunt_speed = 12.5f;
+	constexpr float k_close_speed = 11.5f;
 	constexpr float k_catch_range = 10.f;        // caught if the kaiju gets this close
 	constexpr float k_stop_before_tunnel = 10.f; // too big: stops just before the entrance
 	constexpr float k_ground_height = 0.5f;
 	constexpr float k_yaw_offset = 0.f;          // turn the model if it faces the wrong way
+
+	float chase_speed(float gap)
+	{
+		if (gap > k_far_gap) return k_sprint_speed;
+		if (gap > k_near_gap) return k_hunt_speed;
+		return k_close_speed;
+	}
 }
 
 kaiju::kaiju(const track& road) : m_distance(k_start_distance)
@@ -68,7 +79,7 @@ void kaiju::on_update(float dt, const track& road, float car_distance)
 		break;
 
 	case kaiju_state::chasing: 
-		m_distance += k_chase_speed * dt;
+		m_distance += chase_speed(car_distance - m_distance) * dt;
 		if (m_distance >= road.tunnel_start() - k_stop_before_tunnel)
 		{
 			m_distance = road.tunnel_start() - k_stop_before_tunnel;
