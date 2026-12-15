@@ -36,5 +36,7 @@ private:
 	glm::vec3 m_start_position = { 0.0f, 0.0f, 0.0f };
 	float m_heading = -1.5707963f;
 	float m_speed = 0.0f;
+	glm::vec3 m_knockback = { 0.0f, 0.0f, 0.0f }; 
+	bool m_touching_edge = false;
 	float m_steer = 0.0f;
 };

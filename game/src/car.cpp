@@ -2,6 +2,7 @@
 #include "transform_utils.h"
 #include "track.h"
 #include <limits>
+#include <cmath>
 
 namespace
 {
@@ -11,7 +12,7 @@ namespace
 	constexpr float k_acceleration = 8.f;   //  while holding up (or down when reversing)
 	constexpr float k_brake = 14.f;  // while holding down but still moving forward
 	constexpr float k_friction = 4.f;   // slow-down
-	constexpr float k_turn_rate = 0.5f;  // radians per second at top speed
+	constexpr float k_turn_rate = 0.8f; // radians per second at top speed
 	constexpr float k_steer_response = 4.f;
 	constexpr float k_world_limit = 195.f;  // keep the car on the terrain
 
@@ -22,7 +23,11 @@ namespace
 	constexpr float k_start_heading = -1.5707963f;
 
 	constexpr float k_edge_road = 1.f;
-	constexpr float k_bounce = 0.5f;
+	constexpr float k_edge_release = 0.2f;    // distance from the edge before another hit counts
+	constexpr float k_hit_speed_kept = 0.7f;  // fraction of speed left after hitting the edge
+	constexpr float k_bounce = 0.5f;          // bounciness (0 = none, 1 = full rebound)
+	constexpr float k_min_bounce = 1.f;       // so gentle scrapes still push the car away
+	constexpr float k_bounce_damping = 4.f;   // how quickly the bounce dies away
 }
 
 car::car()
@@ -51,6 +56,8 @@ void car::reset()
 	m_heading = k_start_heading;
 	m_speed = 0.f;
 	m_steer = 0.f;
+	m_knockback = glm::vec3(0.f);
+	m_touching_edge = false;
 	apply_transform();
 }
 
@@ -65,7 +72,8 @@ void car::on_update(const engine::timestep& ts)
 	update_speed(dt, up, down);
 	update_heading(dt, left, right);
 
-	m_position += forward() * m_speed * dt;
+	m_position += (forward() * m_speed + m_knockback) * dt;
+	m_knockback *= std::exp(-k_bounce_damping * dt);
 	m_position.x = glm::clamp(m_position.x, -k_world_limit, k_world_limit);
 	m_position.z = glm::clamp(m_position.z, -k_world_limit, k_world_limit);
 
@@ -90,12 +98,24 @@ void car::keep_on_road(const track& road) {
 	const float sideways = glm::dot(offset, s.side);
 	const float limit = road.half_width() - k_edge_road;
 
-	if (std::abs(sideways) > limit) {
-		const float excess = std::abs(sideways) - limit;
-		m_position -= s.side * glm::sign(sideways) * excess;
-		m_speed *= k_bounce;
-		apply_transform();
+	if (std::abs(sideways) <= limit) {
+		if (std::abs(sideways) < limit - k_edge_release)
+			m_touching_edge = false;
+		return;
 	}
+
+	// push the car back to the edge of the road
+	const glm::vec3 outward = s.side * glm::sign(sideways);
+	m_position -= outward * (std::abs(sideways) - limit);
+
+	// how fast the car is driving into the edge
+	const float impact = glm::dot(forward() * m_speed, outward);
+	if (impact > 0.f && !m_touching_edge) {
+		m_speed *= k_hit_speed_kept;
+		m_knockback = -outward * ((1.f + k_bounce) * impact + k_min_bounce);
+		m_touching_edge = true;
+	}
+	apply_transform();
 }
 
 void car::update_speed(float dt, bool up, bool down)
