@@ -23,6 +23,8 @@ namespace
 	constexpr float k_min_house_scale = 1.6f;
 	constexpr float k_max_house_scale = 2.f;
 
+	constexpr float k_lamp_forward = 3.6f;
+	constexpr float k_lamp_height = 2.1f;
 	constexpr float k_fence_setback = 1.5f;
 	constexpr float k_fence_scale = 1.4f;
 	constexpr float k_tree_setback = 9.f;
@@ -68,8 +70,9 @@ void village::build_side(const track& road, float side)
 
 		if (is_free(road, centre, k_house_radius))
 		{
-			place(m_house, centre, -away, random(k_min_house_scale, k_max_house_scale));
-			m_avoid.push_back({ centre, k_house_footprint }); // nothing else may overlap this house
+			const float scale = random(k_min_house_scale, k_max_house_scale);
+			place(m_house, centre, -away, scale);
+			m_lamps.push_back(centre - away * (k_lamp_forward * scale) + glm::vec3(0.f, k_lamp_height * scale, 0.f));
 		}
 
 		if (distance + k_house_spacing / 2.f < end)

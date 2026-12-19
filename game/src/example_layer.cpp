@@ -36,16 +36,10 @@ example_layer::example_layer()
 	// Initialise the shaders, materials and lights
 	auto mesh_shader = engine::renderer::shaders_library()->get("mesh");
 
-	m_directionalLight.Color = glm::vec3(1.0f, 1.0f, 1.0f);
-	m_directionalLight.AmbientIntensity = 0.25f;
-	m_directionalLight.DiffuseIntensity = 0.6f;
-	m_directionalLight.Direction = glm::normalize(glm::vec3(1.0f, -1.0f, 0.0f));
-
 	// set color texture unit
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->bind();
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("lighting_on", true);
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gColorMap", 0);
-	m_directionalLight.submit(mesh_shader);
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gMatSpecularIntensity", 1.f);
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gSpecularPower", 10.f);
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("transparency", 1.0f);
@@ -151,6 +145,7 @@ example_layer::example_layer()
 	tree_settings.avoid = mountain_areas;
 	m_trees = roadside::create(*m_track, tree_settings);
 	m_village = village::create(*m_track, mountain_areas);
+	m_lights = scene_lights::create(*m_car, *m_track, m_village->lamps());
 
 	m_hud = hud::create();
 }
@@ -186,6 +181,8 @@ void example_layer::on_update(const engine::timestep& time_step)
 	m_chase_camera.on_update(m_3d_camera, *m_car, time_step);
 
 	m_rear_mirror.on_update(*m_car);
+
+	m_lights->on_update(*m_car, *m_track);
 
 	m_physics_manager->dynamics_world_update(m_game_objects, double(time_step));
 
@@ -227,6 +224,8 @@ void example_layer::render_scene(engine::perspective_camera& camera)
 
 	// Set up some of the scene's parameters in the shader
 	std::dynamic_pointer_cast<engine::gl_shader>(mesh_shader)->set_uniform("gEyeWorldPos", camera.position());
+
+	m_lights->submit(mesh_shader);
 
 	// Position the skybox centred on the camera and render it
 	glm::mat4 skybox_transform(1.0f);

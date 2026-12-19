@@ -9,6 +9,7 @@
 #include "kaiju.h"
 #include "rear_mirror.h"
 #include "village.h"
+#include "scene_lights.h"
 
 class example_layer : public engine::layer
 {
@@ -35,7 +36,7 @@ private:
 	engine::ref<roadside> m_trees;
 	engine::ref<village> m_village;
 
-	engine::DirectionalLight            m_directionalLight;
+	engine::ref<scene_lights> m_lights;
 
 	std::vector<engine::ref<engine::game_object>>     m_game_objects{};
 

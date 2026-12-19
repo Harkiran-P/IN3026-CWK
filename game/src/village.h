@@ -12,6 +12,7 @@ class village
 public:
 	village(const track& road, const std::vector<avoid_circle>& avoid);
 	void render(const engine::ref<engine::shader>& shader) const;
+	const std::vector<glm::vec3>& lamps() const { return m_lamps; }
 	static engine::ref<village> create(const track& road, const std::vector<avoid_circle>& avoid);
 
 private:
@@ -37,4 +38,5 @@ private:
 	std::vector<engine::ref<engine::model>> m_props;
 
 	std::vector<engine::ref<engine::game_object>> m_objects;
+	std::vector<glm::vec3> m_lamps;
 };

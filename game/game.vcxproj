@@ -147,6 +147,7 @@
     <ClInclude Include="src\roadside.h" />
     <ClInclude Include="src\road_shape.h" />
     <ClInclude Include="src\example_layer.h" />
+    <ClInclude Include="src\scene_lights.h" />
     <ClInclude Include="src\track.h" />
     <ClInclude Include="src\transform_utils.h" />
     <ClInclude Include="src\tunnel.h" />
@@ -163,6 +164,7 @@
     <ClCompile Include="src\road_shape.cpp" />
     <ClCompile Include="src\example_layer.cpp" />
     <ClCompile Include="src\game.cpp" />
+    <ClCompile Include="src\scene_lights.cpp" />
     <ClCompile Include="src\track.cpp" />
     <ClCompile Include="src\tunnel.cpp" />
     <ClCompile Include="src\village.cpp" />
